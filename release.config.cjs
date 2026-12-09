@@ -52,6 +52,11 @@ module.exports = {
     [
       "@semantic-release/github",
       {
+        // Merged upstream commits reference upstream PRs/issues that do not
+        // exist in this fork; commenting on them fails the release with a 404.
+        "successComment": false,
+        "failComment": false,
+        "releasedLabels": false,
         "assets": [
           {
             "path": "ingress-shards-map-*.zip",

@@ -84,7 +84,7 @@ jobs:
         run: npx semantic-release --repository-url "https://github.com/${{ github.repository }}.git"
 
       - name: Upload Pages Artifact
-        if: github.event_name != 'pull_request' && steps.semantic.outputs.new-release-published == 'true'
+        if: github.event_name != 'pull_request' && steps.semantic.outputs.new-release-published == 'true' && vars.DEPLOY_GITHUB_PAGES == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: "./dist"
@@ -93,7 +93,7 @@ jobs:
 
   deploy:
     needs: [release]
-    if: github.event_name != 'pull_request' && needs.release.outputs.new-release-published == 'true'
+    if: github.event_name != 'pull_request' && needs.release.outputs.new-release-published == 'true' && vars.DEPLOY_GITHUB_PAGES == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
