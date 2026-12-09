@@ -143,7 +143,7 @@ export default (env, { appVersion }) => {
                     siteUrl: SITE_URL,
                     defaultSeriesId,
                 },
-                favicon: './src/images/abaddon1_shard.png',
+                favicon: './docs/assets/logo.png',
                 meta: {
                     viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
                     description: SITE_DESCRIPTION,
@@ -208,6 +208,10 @@ export default (env, { appVersion }) => {
                         from: path.resolve(__dirname, 'gen/data'),
                         to: 'data/',
                         noErrorOnMissing: true,
+                    },
+                    {
+                        from: path.resolve(__dirname, 'docs/assets/logo.png'),
+                        to: 'images/',
                     },
                     {
                         from: path.resolve(__dirname, 'docs/assets/shard-site.png'),

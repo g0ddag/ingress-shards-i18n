@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/images/abaddon1_shard.png" width="128" alt="Ingress Shards Map logo">
+<img src="docs/assets/logo.png" width="160" alt="Ingress Shards Map logo">
 
 # Ingress Shards Map
 
