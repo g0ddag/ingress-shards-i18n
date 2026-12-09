@@ -2,7 +2,8 @@ name: Sync upstream
 
 # Checks ingress-shards/ingress-shards.github.io for new commits every day.
 #  - Merges cleanly (or only package-lock.json conflicts, which are regenerated)
-#    and typecheck + tests + build pass: the merge is pushed to main and deployed.
+#    and typecheck + tests + build pass: the merge is pushed to main, and the
+#    Cloudflare Pages Git integration deploys it like any other push.
 #  - Otherwise: the merge attempt is pushed to the `upstream-sync` branch and a
 #    pull request is opened (or updated) for a manual merge.
 #
@@ -32,8 +33,6 @@ env:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    outputs:
-      merged: ${{ steps.publish.outputs.merged }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -151,12 +150,3 @@ jobs:
             gh pr create --base main --head "$SYNC_BRANCH" \
               --title "Sync upstream ingress-shards/main" --body "$body"
           fi
-
-  deploy:
-    needs: sync
-    if: needs.sync.outputs.merged == 'true'
-    # Pushes made with GITHUB_TOKEN do not trigger other workflows, so deploy here.
-    uses: ./.github/workflows/deploy.yml
-    with:
-      ref: main
-    secrets: inherit

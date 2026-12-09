@@ -129,32 +129,29 @@ npm run validate
 The UI entry point is `src/js/index.tsx`. React components are located in
 `src/js/ui/react`, while Leaflet rendering remains under `src/js/ui`.
 
-## Cloudflare deployment
+## Cloudflare Pages deployment
 
-`https://shards.ingress.observer/` is served by a Cloudflare Worker with static
-assets (`wrangler.jsonc`). The `Deploy to Cloudflare` workflow
-(`.github/workflows/deploy.yml`) typechecks, tests, builds and runs
-`wrangler deploy` on every push to `main` and on manual dispatch.
+`https://shards.ingress.observer/` is the Cloudflare Pages project
+`ingress-shards-i18n`, connected to this repository: Cloudflare builds and
+deploys every push to `main` on its own (no GitHub Action involved).
 
-Repository settings it needs:
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Build command | `python -m pip install --prefer-binary -r requirements.txt && npm run build` |
+| Build output directory | `dist` |
+| Root directory | `/` |
 
-| Name | Kind | Purpose |
-| --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | secret | API token with Workers Scripts: Edit and Workers Routes: Edit |
-| `CLOUDFLARE_ACCOUNT_ID` | secret | Account that owns the Worker and the `ingress.observer` zone |
-| `CLOUDFLARE_WORKER_NAME` | variable | Name of the existing Worker (defaults to `ingress-shards`) |
-| `CESIUM_ION_TOKEN` | secret | Optional: Cesium World Terrain for the 3D view |
-| `CARTO_API_KEY` | secret | Optional: appended to the CARTO vector basemap styles |
+Optional build variables: `CESIUM_ION_TOKEN` enables Cesium World Terrain in the
+3D view (use a public token with only `assets:read`, restricted to the World
+Terrain asset and the production domain; without it the 3D view falls back to
+the WGS84 ellipsoid) and `CARTO_API_KEY` is appended to the CARTO vector basemap
+styles.
 
-Use a dedicated public Cesium ion token with only `assets:read`, restricted to
-the World Terrain asset and the production domain. Without it, the 3D city view
-falls back to the WGS84 ellipsoid instead of failing to render.
-
-Builds with `PUBLIC_PATH=/` (as the workflow does) or on Cloudflare Pages
-(`CF_PAGES`) emit root-relative asset URLs; other production builds keep the
-GitHub Pages project subpath. The version shown in the details panel comes from
-`git describe` (or `CF_PAGES_BRANCH@CF_PAGES_COMMIT_SHA`), and `APP_VERSION`
-overrides it.
+Pages builds (`CF_PAGES`) emit root-relative asset URLs and show
+`branch@commit` (from `CF_PAGES_BRANCH` / `CF_PAGES_COMMIT_SHA`) as the version
+in the details panel; `APP_VERSION` overrides it. Other production builds keep
+the GitHub Pages project subpath (`PUBLIC_PATH` overrides it).
 
 The build runs the geocoder, processes and validates the source data, performs
 the statistics pass, and then bundles the React/TypeScript application with
@@ -165,7 +162,7 @@ Webpack.
 `.github/workflows/sync-upstream.yml` checks
 [ingress-shards/ingress-shards.github.io](https://github.com/ingress-shards/ingress-shards.github.io)
 daily. A clean merge (lockfile-only conflicts are regenerated) that passes the
-typecheck, tests and build is pushed to `main` and deployed. Anything else is
+typecheck, tests and build is pushed to `main`, which Cloudflare Pages then deploys. Anything else is
 pushed to the `upstream-sync` branch with a pull request for a manual merge.
 Add a `SYNC_TOKEN` secret (fine-grained PAT with Contents, Workflows and Pull
 requests read/write on this repository) so merges that change workflow files can
