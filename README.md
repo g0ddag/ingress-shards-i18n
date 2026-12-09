@@ -58,10 +58,10 @@ This is a fork of [ingress-shards/ingress-shards.github.io](https://github.com/i
 </table>
 <table>
   <tr>
-    <th align="center">繁體中文（香港） · Localisation</th>
+    <th align="center">繁體中文 · Localisation</th>
   </tr>
   <tr>
-    <td align="center"><img src="docs/assets/localisation-zh-hk.jpg" width="520" alt="Apollo site view in Traditional Chinese for Hong Kong"></td>
+    <td align="center"><img src="docs/assets/localisation-zh-hk.jpg" width="520" alt="Apollo site view in Traditional Chinese"></td>
   </tr>
 </table>
 </div>
@@ -76,7 +76,7 @@ This is a fork of [ingress-shards/ingress-shards.github.io](https://github.com/i
 - **CesiumJS 3D Globe & City View:** Loaded on demand when entering 3D view, using keyless Esri gray canvas imagery and optional Cesium World Terrain at city scale. Links arc smoothly above the surface between Portals while season and wave pickers stay available without returning to 2D. Inspired by [homanw104/iitc-next](https://github.com/homanw104/iitc-next) and its [r/Ingress introduction](https://www.reddit.com/r/Ingress/comments/1ty6av5/i_made_a_new_iitc/).
 - **Adaptive Themes & Basemaps:** Independent dark and light interface themes switching between CARTO Positron / Dark Matter vector basemaps in 2D and Esri Light / Dark Gray Canvas imagery in 3D, plus a 2D elevation hillshade overlay and GCJ-02 label alignment for Google Hybrid in mainland China.
 - **Annual Year in Review:** Standalone annual telemetry summaries linked from the season details panel (for example, [/review/2026/](https://shards.ingress.observer/review/2026/)).
-- **Localisation:** Supports English (UK), English (US), Simplified Chinese (`zh-CN`), Traditional Chinese (Hong Kong, `zh-HK`), and Traditional Chinese (Taiwan, `zh-TW`). Official Ingress event names remain untranslated when no official localisation exists.
+- **Localisation:** Supports English (UK), English (US), Simplified Chinese (`zh-CN`), and Traditional Chinese (`zh-Hant`). Official Ingress event names remain untranslated when no official localisation exists.
 
 ---
 
