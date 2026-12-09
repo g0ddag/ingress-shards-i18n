@@ -28,6 +28,7 @@ function getTimeLocaleOptions(locale: string): TimeLocaleOptions {
         case 'zh-CN':
         case 'en-GB':
             return { locale, hourCycle: 'h23' };
+        case 'zh-Hant':
         case 'zh-HK':
             return { locale: 'en-HK', hourCycle: 'h12' };
         case 'zh-TW':

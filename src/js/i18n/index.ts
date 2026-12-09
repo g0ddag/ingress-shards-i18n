@@ -26,8 +26,7 @@ export const SUPPORTED_LOCALES: LocaleInfo[] = [
   { code: 'en-GB', name: 'English (UK)', flag: 'gb' },
   { code: 'en-US', name: 'English (US)', flag: 'us' },
   { code: 'zh-CN', name: '简体中文', flag: 'cn' },
-  { code: 'zh-HK', name: '繁體中文（香港）', flag: 'hk' },
-  { code: 'zh-TW', name: '繁體中文（台灣）', flag: 'tw' },
+  { code: 'zh-Hant', name: '繁體中文', flag: 'hk' },
 ];
 
 // ponytail: flat dotted-key dictionaries. Nested grouping in source via comments.
@@ -281,7 +280,7 @@ const dictionaries: Record<string, Record<string, string>> = {
     'ui.title_default': 'Ingress 碎片地图',
   },
 
-  'zh-HK': {
+  'zh-Hant': {
     'details.title': '詳情',
     'details.placeholder': '請選擇賽季或活動地點查看詳情。',
 
@@ -403,129 +402,6 @@ const dictionaries: Record<string, Record<string, string>> = {
     'ui.title_site': '{name}：{site} | Ingress 碎片地圖',
     'ui.title_default': 'Ingress 碎片地圖',
   },
-
-  'zh-TW': {
-    'details.title': '詳情',
-    'details.placeholder': '請選擇賽季或活動地點查看詳情。',
-
-    'credits.open': '鳴謝與連結',
-    'credits.view_source': '在 GitHub 上查看原始碼',
-    'credits.original_source': '原始專案',
-    'credits.based_on_original': '基於原版',
-    'credits.original_authors': '原作者：',
-    'credits.thanks_yeggstry': '感謝 Yeggstry',
-    'credits.thanks_nick_young': '感謝 Nick Young',
-    'theme.toggle': '切換淺色／深色主題',
-    'faction.resistance': '反抗軍',
-    'faction.enlightened': '啟蒙軍',
-    'faction.machina': 'Machina',
-    'score.current_score': '目前總分',
-    'score.official_results': '查看官方賽果',
-
-    'map.osm': '開放街圖',
-    'map.carto_light': 'CartoDB 淺色地圖',
-    'map.carto_dark': 'CartoDB 深色地圖',
-    'map.esri_imagery': 'Esri 全球衛星影像',
-    'map.esri_topographic': 'Esri 全球地形圖',
-    'map.google_hybrid': 'Google 混合地圖',
-    'map.elevation': '海拔',
-    'map.view_3d': '3D 檢視（地形與地球）',
-    'map.view_2d': '返回 2D 地圖',
-    'map.view_3d_error': '無法載入 3D 檢視。點按重試。',
-    'map.select_series': '賽季',
-    'map.animation_play': '播放碎片動畫',
-    'map.animation_pause': '暫停碎片動畫',
-    'map.animation_loop_enable': '循環播放碎片動畫',
-    'map.animation_loop_disable': '停止循環播放碎片動畫',
-    'map.animation_speed': '動畫速度：{speed}×',
-    'map.animation_select_link': '選擇要播放動畫的連線',
-    'map.animation_all_links': '播放所有連線的動畫',
-
-    'series.active_status': '活動進行中，剩餘 {remaining}',
-    'series.upcoming_status': '活動尚未開始，距離開始還有 {remaining}',
-    'series.upcoming_city': '即將開始 · {date}',
-    'series.complete_status': '活動已結束，XM 資料整理中。',
-    'series.date_label': '日期：',
-    'series.type_label': '類型：',
-    'series.no_data': '暫無資料',
-    'series.season_overview': '賽季總覽',
-    'series.sites': '活動地點',
-    'series.select_site_prompt': '請選擇活動地點查看詳情。',
-    'series.no_sites': '找不到活動地點。',
-    'series.season_info_unavailable': '暫時無法取得賽季資料。',
-    'series.season_suffix': '賽季',
-    'series.year_label': '年份：',
-    'series.ornamented_portals': '{count} 座帶標記的能量塔',
-    'series.ornamented_portals_plural': '{count} 座帶標記的能量塔',
-    'series.event_sites_count': '{event}：{count} 個活動地點',
-    'series.search_placeholder': '搜尋活動地點…',
-    'series.control_label': '{year}：{name}',
-
-    'site.ornaments': '帶標記的能量塔',
-    'site.shards': '碎片',
-    'site.all_waves': '所有波次',
-    'site.wave': '波次',
-    'site.wave_n': '第 {n} 波',
-    'site.wave_n_prefix': '第 {n} 波：',
-    'site.all_waves_prefix': '所有波次：',
-    'site.date_label': '日期：',
-    'site.ornaments_label': '帶標記的能量塔：',
-    'site.starts_in_status': '距離活動開始還有 {remaining}',
-    'site.active_status': '進行中，剩餘 {remaining}',
-    'site.shard_n': '碎片 {id}',
-    'site.link': '連線',
-    'site.link_plural': '連線',
-    'site.target_portal': '目標塔',
-    'site.intel': 'Intel',
-    'site.portal_history': '{time} {reason}{team}',
-    'site.link_created': '{time} {team} 建立連線',
-    'site.shard_scored': '{time} 碎片 {id} 沿連線跳轉{route}，獲得 {points} {pointLabel}',
-    'site.route_detail': '（{route}）',
-    'site.shard_teleported': '{time} 碎片 {id} 隨機傳送至附近的能量塔',
-    'site.point': '分',
-    'site.point_plural': '分',
-    'site.total': '總計',
-    'site.ornament_label': '標記',
-    'site.shard_count': '{count} 枚碎片',
-    'site.shard_count_plural': '{count} 枚碎片',
-    'site.link_count': '{count} 條連線',
-    'site.link_count_plural': '{count} 條連線',
-    'site.reason.spawn': '出現',
-    'site.reason.no_move': '停留原地',
-    'site.reason.jump': '沿連線跳轉',
-    'site.reason.teleport': '隨機傳送',
-    'site.reason.despawn': '消失',
-
-    'custom.season_details': '自訂賽季詳情',
-    'custom.series_name': '自訂',
-
-    'dates.day': '天',
-    'dates.day_plural': '天',
-    'dates.hour': '小時',
-    'dates.hour_plural': '小時',
-    'dates.minute': '分鐘',
-    'dates.minute_plural': '分鐘',
-    'dates.less_than_minute': '不到一分鐘',
-
-    'blueprints.event.ANOMALY': 'XM Anomaly',
-    'blueprints.event.SKIRMISH': 'Shard Skirmish',
-    'blueprints.event.INVESTIGATION': 'Shard Investigation',
-    'blueprints.event.SINGULAR': 'Shard Singular',
-    'blueprints.event.STORM': 'Shard Storm',
-    'blueprints.event.SINGLE_SHARD': 'Single Shard',
-    'blueprints.event.MULTIPLE_SHARDS': 'Multiple Shards',
-    'blueprints.event.UNKNOWN': '未知',
-    'blueprints.ornament.ap1': '帶標記的能量塔',
-    'blueprints.ornament.ap2': '帶標記的能量塔',
-    'blueprints.ornament.ap3': '帶標記的能量塔',
-    'blueprints.ornament.nl-1331-2026': '2026 年虛擬 NL-1331 巡迴',
-    'blueprints.ornament.targetres': '反抗軍目標塔',
-    'blueprints.ornament.targetenl': '啟蒙軍目標塔',
-
-    'ui.title_series': '{name} 賽季 | Ingress 碎片地圖',
-    'ui.title_site': '{name}：{site} | Ingress 碎片地圖',
-    'ui.title_default': 'Ingress 碎片地圖',
-  },
 };
 
 export type LocaleChangeListener = (locale: string, prev: string) => void;
@@ -555,23 +431,31 @@ export function tChoice(key: string, count: number): string {
   return t(count === 1 ? key : `${key}_plural`, { count });
 }
 
-function isSupported(locale: string): boolean {
-  return SUPPORTED_LOCALES.some((l) => l.code === locale);
+function normalizeLocale(locale: string): string | null {
+  const exact = SUPPORTED_LOCALES.find((l) => l.code.toLowerCase() === locale.toLowerCase());
+  if (exact) return exact.code;
+  const lower = locale.toLowerCase();
+  if (/^zh-(hant|hk|tw|mo)\b/.test(lower)) return 'zh-Hant';
+  if (/^zh-(hans|cn|sg)\b/.test(lower) || lower === 'zh') return 'zh-CN';
+  const prefix = lower.split('-')[0];
+  const match = SUPPORTED_LOCALES.find((l) => l.code.toLowerCase().startsWith(`${prefix}-`));
+  return match ? match.code : null;
 }
 
 export function setLocale(locale: string): boolean {
-  if (!isSupported(locale)) return false;
-  if (locale === currentLocale) return true;
+  const normalized = normalizeLocale(locale);
+  if (!normalized) return false;
+  if (normalized === currentLocale) return true;
   const prev = currentLocale;
-  currentLocale = locale;
+  currentLocale = normalized;
   try {
-    localStorage.setItem(STORAGE_KEY, locale);
+    localStorage.setItem(STORAGE_KEY, normalized);
   } catch {
     // ponytail: localStorage may be unavailable (private mode); ignore
   }
   listeners.forEach((cb) => {
     try {
-      cb(locale, prev);
+      cb(normalized, prev);
     } catch {
       // ponytail: one bad listener shouldn't break the others
     }
@@ -590,16 +474,16 @@ export function getCurrentLocale(): string {
 function pickInitialLocale(): string {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored && isSupported(stored)) return stored;
+    if (stored) {
+      const normalized = normalizeLocale(stored);
+      if (normalized) return normalized;
+    }
   } catch {
     // ponytail: localStorage unavailable; fall through
   }
   if (typeof navigator !== 'undefined' && navigator.language) {
-    if (isSupported(navigator.language)) return navigator.language;
-    // ponytail: try language family prefix match (e.g. "zh-SG" -> "zh-CN")
-    const prefix = navigator.language.split('-')[0];
-    const match = SUPPORTED_LOCALES.find((l) => l.code.startsWith(prefix + '-'));
-    if (match) return match.code;
+    const normalized = normalizeLocale(navigator.language);
+    if (normalized) return normalized;
   }
   return DEFAULT_LOCALE;
 }
