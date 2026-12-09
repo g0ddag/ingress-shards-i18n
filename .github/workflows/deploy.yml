@@ -82,6 +82,8 @@ jobs:
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v3
         with:
+          # The action's default Wrangler 3 cannot deploy an assets-only Worker.
+          wranglerVersion: "4"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy ${{ vars.CLOUDFLARE_WORKER_NAME && format('--name {0}', vars.CLOUDFLARE_WORKER_NAME) || '' }}
