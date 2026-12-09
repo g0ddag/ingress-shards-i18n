@@ -1,5 +1,8 @@
-import * as Instant from "temporal-polyfill/fns/instant";
-import * as ZonedDateTime from "temporal-polyfill/fns/zoneddatetime";
+import {
+    fromEpochMilliseconds as instantFromEpochMilliseconds,
+    toZonedDateTimeISO,
+} from "temporal-polyfill/fns/Instant";
+import { toLocaleString as zdtToLocaleString } from "temporal-polyfill/fns/ZonedDateTime";
 import { calculateShardActionSchedule, formatZonedDateTimeWithMs, formatDurationMs } from "./data-helpers.js";
 
 /**
@@ -40,8 +43,8 @@ function calculateSiteStatistics(site: any, seriesConfig: any, blueprints: any):
                 const scheduleCopy = [...expectedWaveSchedule];
 
                 for (const historyItem of shard.history) {
-                    const inst = Instant.fromEpochMilliseconds(Number(historyItem.moveTime));
-                    const zonedDateTime = Instant.toZonedDateTimeISO(inst, site.geocode.timezone);
+                    const inst = instantFromEpochMilliseconds(Number(historyItem.moveTime));
+                    const zonedDateTime = toZonedDateTimeISO(inst, site.geocode.timezone);
 
                     const matches = scheduleCopy.map((scheduledItem: any, index: number) => {
                         const isActionMatch =
@@ -52,8 +55,8 @@ function calculateSiteStatistics(site: any, seriesConfig: any, blueprints: any):
                         if (!isActionMatch) return null;
 
                         const diffMs = Math.abs(
-                            ZonedDateTime.epochMilliseconds(zonedDateTime) -
-                            ZonedDateTime.epochMilliseconds(scheduledItem.time)
+                            zonedDateTime.epochMilliseconds -
+                            scheduledItem.time.epochMilliseconds
                         );
                         return diffMs <= 1800000 ? { index, diffMs, scheduledItem } : null;
                     }).filter((m): m is { index: number; diffMs: number; scheduledItem: any } => m !== null);
@@ -62,11 +65,11 @@ function calculateSiteStatistics(site: any, seriesConfig: any, blueprints: any):
                         matches.sort((a: any, b: any) => a.diffMs - b.diffMs);
                         const bestMatch = matches[0];
                         const matchedScheduledItem = scheduleCopy.splice(bestMatch.index, 1)[0];
-                        const diffMs = ZonedDateTime.epochMilliseconds(zonedDateTime) - ZonedDateTime.epochMilliseconds(matchedScheduledItem.time);
+                        const diffMs = zonedDateTime.epochMilliseconds - matchedScheduledItem.time.epochMilliseconds;
 
                         const reason = matchedScheduledItem.action;
                         const waveNumber = waveIndex + 1;
-                        const scheduledTimeStr = ZonedDateTime.toLocaleString(matchedScheduledItem.time, "en-US", {
+                        const scheduledTimeStr = zdtToLocaleString(matchedScheduledItem.time, "en-US", {
                             hour: "2-digit",
                             minute: "2-digit",
                             hourCycle: "h23"
@@ -96,8 +99,8 @@ function calculateSiteStatistics(site: any, seriesConfig: any, blueprints: any):
             if (statsA.wave !== statsB.wave) {
                 return statsA.wave - statsB.wave;
             }
-            const timeA = ZonedDateTime.epochMilliseconds(statsA.scheduledTimeZoned);
-            const timeB = ZonedDateTime.epochMilliseconds(statsB.scheduledTimeZoned);
+            const timeA = statsA.scheduledTimeZoned.epochMilliseconds;
+            const timeB = statsB.scheduledTimeZoned.epochMilliseconds;
             if (timeA !== timeB) {
                 return timeA - timeB;
             }
@@ -108,7 +111,7 @@ function calculateSiteStatistics(site: any, seriesConfig: any, blueprints: any):
             const stats = actionStats[key];
             if (stats.times.length === 0) continue;
 
-            stats.times.sort((a: any, b: any) => ZonedDateTime.epochMilliseconds(a) - ZonedDateTime.epochMilliseconds(b));
+            stats.times.sort((a: any, b: any) => a.epochMilliseconds - b.epochMilliseconds);
 
             const firstTime = stats.times[0];
             const lastTime = stats.times[stats.times.length - 1];
@@ -116,7 +119,7 @@ function calculateSiteStatistics(site: any, seriesConfig: any, blueprints: any):
             const formattedFirst = formatZonedDateTimeWithMs(firstTime);
             const formattedLast = formatZonedDateTimeWithMs(lastTime);
 
-            const durationMs = ZonedDateTime.epochMilliseconds(lastTime) - ZonedDateTime.epochMilliseconds(firstTime);
+            const durationMs = lastTime.epochMilliseconds - firstTime.epochMilliseconds;
             const avgIntervalMs = durationMs / stats.times.length;
             const avgIntervalStr = formatDurationMs(avgIntervalMs, true);
 
@@ -137,34 +140,6 @@ function calculateSiteStatistics(site: any, seriesConfig: any, blueprints: any):
                 "Avg Latency": avgLatencyStr
             });
         }
-
-        let totalActualActions = 0;
-        let totalExpectedActions = 0;
-        for (const [waveIndex, wave] of site.waves.entries()) {
-            const expectedWaveSchedule = shardActionSchedule.waves[waveIndex];
-            for (const shard of wave.shards) {
-                totalActualActions += shard.history.length;
-                totalExpectedActions += expectedWaveSchedule.length;
-            }
-        }
-
-        const spawnLatencies: number[] = [];
-        const jumpLatencies: number[] = [];
-        for (const stats of Object.values(actionStats)) {
-            if (stats.action === 'spawn') {
-                spawnLatencies.push(...stats.latencies);
-            } else if (stats.action === 'jump') {
-                jumpLatencies.push(...stats.latencies);
-            }
-        }
-
-        const avgSpawnMs = spawnLatencies.length > 0 ? (spawnLatencies.reduce((sum, val) => sum + Math.abs(val), 0) / spawnLatencies.length) : null;
-        const avgJumpMs = jumpLatencies.length > 0 ? (jumpLatencies.reduce((sum, val) => sum + Math.abs(val), 0) / jumpLatencies.length) : null;
-
-        const avgSpawnStr = avgSpawnMs !== null ? formatDurationMs(avgSpawnMs, true) : 'N/A';
-        const avgJumpStr = avgJumpMs !== null ? formatDurationMs(avgJumpMs, true) : 'N/A';
-
-        console.log(`ℹ️ Site ${site.geocode.id} average times - Spawn: ${avgSpawnStr}, Jump: ${avgJumpStr}`);
 
         return tableData;
     }

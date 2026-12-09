@@ -53,7 +53,7 @@ test("3D renderer uses Cesium World Terrain with an ellipsoid fallback", () => {
     for (const asset of ["Workers", "ThirdParty", "Assets", "Widgets"]) {
         assert.match(webpack, new RegExp(`Build.*Cesium.*${asset}`, "s"));
     }
-    assert.match(productionWebpack, /filename:\s*["']\[name\]\.\[contenthash:8\]\.js["']/);
+    assert.match(productionWebpack, /filename:\s*["'](?:js\/)?\[name\]\.\[contenthash:8\]\.js["']/);
 });
 
 test("3D view mode survives refresh without changing the active route", async () => {

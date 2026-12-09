@@ -13,6 +13,38 @@ const cesiumBuild = path.join(resolvePackage('cesium'), 'Build', 'Cesium');
 
 export const packageJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));
 
+const reviewDir = path.resolve(__dirname, 'review');
+const reviewYears = fs.existsSync(reviewDir)
+    ? fs.readdirSync(reviewDir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(reviewDir, entry.name, 'index.html')))
+        .map((entry) => entry.name)
+    : [];
+
+// Production is served from Cloudflare Pages; SITE_URL overrides it for other
+// deployments (it drives the canonical link and Open Graph URLs).
+const SITE_URL = (process.env.SITE_URL || 'https://shards.ingress.observer/').replace(/\/?$/, '/');
+const SITE_DESCRIPTION = 'Interactive map of Ingress shard events, tracking shard movements, links, scores, and site statistics across seasons.';
+
+// The default series' data file is preloaded from index.html so the first view
+// does not wait for the bundle to request it.
+const seriesMetadata = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'conf/series_metadata.json'), 'utf-8'));
+const defaultSeriesId = (seriesMetadata.series.find((series) => series.defaultView) ?? seriesMetadata.series[0])?.id;
+
+const secretsPath = path.resolve(__dirname, '.secrets');
+if (fs.existsSync(secretsPath)) {
+    const secretsContent = fs.readFileSync(secretsPath, 'utf-8');
+    for (const line of secretsContent.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
+            const [key, ...rest] = trimmed.split('=');
+            const val = rest.join('=').trim().replace(/^["']|["']$/g, '');
+            if (!process.env[key.trim()]) {
+                process.env[key.trim()] = val;
+            }
+        }
+    }
+}
+
 export default (env, { appVersion }) => {
     return {
         entry: './src/js/index.tsx',
@@ -37,23 +69,13 @@ export default (env, { appVersion }) => {
                     exclude: /node_modules/,
                 },
                 {
+                    // Cesium's package.json only flags Source/Widgets CSS as having
+                    // side effects, so production tree-shaking would otherwise drop
+                    // the Build/Cesium/Widgets/widgets.css import and the 3D viewer
+                    // renders at the canvas default size with unstyled widgets.
                     test: /\.css$/,
-                    include: [
-                        resolvePackage('flag-icon-css')
-                    ],
-                    use: [
-                        'style-loader',
-                        {
-                            loader: 'css-loader',
-                        },
-                    ],
-                },
-                {
-                    test: /\.css$/,
-                    use: ['style-loader', 'css-loader'],
-                    exclude: [
-                        resolvePackage('flag-icon-css')
-                    ],
+                    include: [resolvePackage('cesium')],
+                    sideEffects: true,
                 },
                 {
                     test: /abaddon1_shard\.png$/,
@@ -65,7 +87,7 @@ export default (env, { appVersion }) => {
                 {
                     test: /\.(png|svg|jpg|jpeg|gif|webp)$/i,
                     include: [
-                        resolvePackage('flag-icon-css')
+                        path.resolve(__dirname, 'gen/flags')
                     ],
                     exclude: [
                         /abaddon1_shard\.png$/
@@ -78,7 +100,7 @@ export default (env, { appVersion }) => {
                 {
                     test: /\.(png|svg|jpg|jpeg|gif|webp)$/i,
                     exclude: [
-                        resolvePackage('flag-icon-css'),
+                        path.resolve(__dirname, 'gen/flags'),
                         /abaddon1_shard\.png$/,
                         resolvePackage('leaflet')
                     ],
@@ -112,14 +134,25 @@ export default (env, { appVersion }) => {
                 // A relative URL works both at localhost and under the GitHub
                 // Pages repository sub-path used by the production build.
                 CESIUM_BASE_URL: JSON.stringify('cesiumStatic/'),
+                __CARTO_API_KEY__: JSON.stringify(process.env.CARTO_API_KEY || ''),
+                __REVIEW_YEARS__: JSON.stringify(reviewYears),
             }),
             new HtmlWebpackPlugin({
                 template: './index.html',
+                templateParameters: {
+                    siteUrl: SITE_URL,
+                    defaultSeriesId,
+                },
                 favicon: './src/images/abaddon1_shard.png',
                 meta: {
                     viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
-                    'og:description': 'Interactive map of shard data from Ingress events',
+                    description: SITE_DESCRIPTION,
+                    'og:type': { property: 'og:type', content: 'website' },
+                    'og:site_name': { property: 'og:site_name', content: 'Ingress Shards Map' },
+                    'og:url': { property: 'og:url', content: SITE_URL },
                     'og:title': { property: 'og:title', content: 'Ingress Shards Map' },
+                    'og:description': { property: 'og:description', content: SITE_DESCRIPTION },
+                    'twitter:card': 'summary',
                 }
             }),
             new CopyWebpackPlugin({
@@ -128,6 +161,14 @@ export default (env, { appVersion }) => {
                         from: path.join(cesiumBuild, asset),
                         to: path.join('cesiumStatic', asset),
                     })),
+                    {
+                        from: path.join(resolvePackage('maplibre-gl'), 'dist', 'maplibre-gl-worker.mjs'),
+                        to: 'js/maplibre-gl-worker.mjs',
+                    },
+                    {
+                        from: path.join(resolvePackage('maplibre-gl'), 'dist', 'maplibre-gl-shared.mjs'),
+                        to: 'js/maplibre-gl-shared.mjs',
+                    },
                     {
                         from: path.join(resolvePackage('leaflet'), 'dist', 'images'),
                         to: 'images/markers',
@@ -164,12 +205,22 @@ export default (env, { appVersion }) => {
                         },
                     },
                     {
+                        from: path.resolve(__dirname, 'gen/data'),
+                        to: 'data/',
+                        noErrorOnMissing: true,
+                    },
+                    {
                         from: path.resolve(__dirname, 'docs/assets/shard-site.png'),
                         to: 'images/',
                     },
                     {
                         from: path.resolve(__dirname, 'src/images/ornament-icons'),
                         to: 'images/ornament-icons',
+                    },
+                    {
+                        from: path.resolve(__dirname, 'review'),
+                        to: 'review',
+                        noErrorOnMissing: true,
                     },
                 ]
             }),

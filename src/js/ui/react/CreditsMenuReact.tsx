@@ -1,10 +1,10 @@
 import React from "react";
+import { REPO_URL } from "../../constants.js";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import { t } from "../../i18n/index.js";
 
-const REPO_URL = "https://github.com/roastdot/ingress-shards.github.io";
 
 export function CreditsMenuReact(): React.JSX.Element {
     return (

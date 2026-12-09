@@ -1,0 +1,27 @@
+{
+  "siteId": "2026-cygnus-innsbruck",
+  "exportedAt": 1795218057955,
+  "portals": [
+    {
+      "title": "Monolith",
+      "lat": 47.271513,
+      "lng": 11.394361,
+      "ornamentId": "ap2",
+      "guid": "bb4d4df3e6493b2cb38791bc8cd0bd21.16"
+    },
+    {
+      "title": "Adolf Pichler Platz",
+      "lat": 47.265988,
+      "lng": 11.391788,
+      "ornamentId": "ap1",
+      "guid": "f8bd0210e95e4230aa3bdaf2d0e533d0.16"
+    },
+    {
+      "title": "Steinbrunnen",
+      "lat": 47.272088,
+      "lng": 11.405495,
+      "ornamentId": "ap3",
+      "guid": "c7ca5bdafe3335a0867f828e2d52d736.16"
+    }
+  ]
+}

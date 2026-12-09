@@ -346,7 +346,7 @@ a:hover {
     justify-content: center;
 }
 
-.details-panel-flag .flag-icon {
+.details-panel-flag .fi {
     height: 1.6em;
     width: auto;
     aspect-ratio: 4/3;
@@ -527,6 +527,48 @@ a:hover {
     background: var(--surface-hover);
     border-left: 2px solid var(--color-accent);
     color: var(--text-primary);
+}
+
+/* One row per event site: flag + name on the left, score/status right-aligned. */
+.site-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.site-row .nav-item {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 1px 0;
+}
+
+.site-row .nav-item .fi {
+    flex: none;
+}
+
+.site-row-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.site-row-score {
+    flex: none;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    padding-right: 4px;
+}
+
+.site-row-score.nav-item-status {
+    font-weight: 400;
+    font-size: 11px;
 }
 
 .nav-item-informational {
@@ -1147,6 +1189,15 @@ hr.tooltip-sub-divider {
     }
 }
 
+.ornament-hexagon-marker {
+    pointer-events: none !important;
+}
+
+.ornament-hexagon-marker circle {
+    pointer-events: auto !important;
+    cursor: pointer;
+}
+
 .marker-radar-container {
     position: relative;
     width: 25px;
@@ -1645,4 +1696,26 @@ hr.tooltip-sub-divider {
 #map3d .cesium-widget-credits {
     right: 8px;
     bottom: 4px;
+}
+
+/* Elevation Legend */
+.elevation-legend {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #ccc;
+    border-radius: 2px;
+    font-size: 12px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-weight: bold;
+    margin-top: 10px;
+    width: 75px;
+    display: none;
+}
+
+.elevation-legend-item {
+    color: #000;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    padding: 1px 0;
 }

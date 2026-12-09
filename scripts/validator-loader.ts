@@ -9,7 +9,7 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PROCESSED_DATA_PATH = path.join(__dirname, '..', 'gen', 'processed_series_data.json');
+const DATA_DIR = path.join(__dirname, '..', 'gen', 'data');
 const REPORTS_DIR = path.join(__dirname, '..', 'gen', 'reports');
 
 async function runValidator() {
@@ -17,9 +17,6 @@ async function runValidator() {
         const startTime = performance.now();
         const verbose = process.argv.includes('--verbose');
         console.log(`ℹ️ Running shard jump integrity validator... (verbose: ${verbose})`);
-
-        const content = await fs.readFile(PROCESSED_DATA_PATH, 'utf-8');
-        const allSeriesData = JSON.parse(content);
 
         const allMissing: any[] = [];
         const allOutsideWindow: any[] = [];
@@ -29,12 +26,16 @@ async function runValidator() {
         const summary: Record<string, any> = {};
 
         for (const seriesConfig of seriesMetadata.series) {
-            const processedData = allSeriesData[seriesConfig.id];
-            if (!processedData) {
+            const seriesFilePath = path.join(DATA_DIR, `${seriesConfig.id}.json`);
+            let processedData: any = null;
+            try {
+                const content = await fs.readFile(seriesFilePath, 'utf-8');
+                processedData = JSON.parse(content);
+            } catch {
                 continue;
             }
-            console.log(`ℹ️ Validating processed data for ${seriesConfig.name}...`);
-            const results = validateProcessedSeriesData(processedData, seriesConfig, eventBlueprints, verbose);
+
+            const results = validateProcessedSeriesData(processedData, seriesConfig, eventBlueprints);
             if (results) {
                 if (results.missingShardActions) allMissing.push(...results.missingShardActions);
                 if (results.shardActionsOutsideJumpWindow) allOutsideWindow.push(...results.shardActionsOutsideJumpWindow);

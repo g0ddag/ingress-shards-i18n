@@ -1,6 +1,7 @@
-import * as ZonedDateTime from "temporal-polyfill/fns/zoneddatetime";
-import * as Instant from "temporal-polyfill/fns/instant";
-import * as Duration from "temporal-polyfill/fns/duration";
+import { fromString as zdtFromString, add as zdtAdd } from "temporal-polyfill/fns/ZonedDateTime";
+import { fromString as instantFromString } from "temporal-polyfill/fns/Instant";
+import { fromFields as durationFromFields } from "temporal-polyfill/fns/Duration";
+import { getBasic } from "temporal-polyfill/fns/Calendar";
 import { HISTORY_REASONS, SITE_AGGREGATION_DISTANCE, getAbbreviatedTeam } from "../../constants.js";
 import { calculateCentroid, getCoordsForFragment, getFragmentSpawnTimeMs, getPortalKey } from "./data-helpers.js";
 import { haversineDistance, roundToDecimalPlaces } from "../../shared/math-helpers.js";
@@ -112,8 +113,8 @@ export function processSeriesData(seriesDataPackage: any): Record<string, any> {
     // Pre-calculate dateMillis for each site once to avoid slow temporal parsing in loops
     sitesGeocode.forEach((site: any) => {
         if (site.dateMillis === undefined) {
-            const zdt = ZonedDateTime.fromString(site.date);
-            site.dateMillis = ZonedDateTime.epochMilliseconds(zdt);
+            const zdt = zdtFromString(site.date, getBasic);
+            site.dateMillis = zdt.epochMilliseconds;
         }
     });
 
@@ -121,7 +122,7 @@ export function processSeriesData(seriesDataPackage: any): Record<string, any> {
     console.log(`ℹ️ Processing ${shardJumpTimes.length} shard jump times files, ${ornamentedPortals?.length || 0} ornamented portals files and ${targetPortals?.length || 0} target portals files.`);
 
     const allObservedOrnamentedPortals = ornamentedPortals?.flatMap((exportObj: any) => {
-        const observedAt = exportObj.timestamp ? Instant.epochMilliseconds(Instant.fromString(exportObj.timestamp)) : 0;
+        const observedAt = exportObj.timestamp ? instantFromString(exportObj.timestamp).epochMilliseconds : 0;
         return exportObj.portals.map((p: any) => ({ ...p, observedAt }));
     }) || [];
 
@@ -208,7 +209,11 @@ export function processSeriesData(seriesDataPackage: any): Record<string, any> {
         };
     });
 
-    const siteFragmentsMap = new Map<string, any[]>();
+    // Several shard-jump-times exports can cover the same event (e.g. a re-export
+    // taken later with more history). Merge fragments by id per site so a
+    // fragment seen in two exports is counted once, with the union of its moves.
+    const siteRawFragments = new Map<string, Map<string, any>>();
+    const historyKey = (h: any) => `${h.moveTimeMs}|${h.reason}`;
     for (const sjt of shardJumpTimes) {
         const artifacts = sjt.artifact.filter((d: any) => d.fragment);
         artifacts.sort((a: any, b: any) => a.name.localeCompare(b.name));
@@ -216,40 +221,54 @@ export function processSeriesData(seriesDataPackage: any): Record<string, any> {
         for (const artifact of artifacts) {
             const sortedFragments = artifact.fragment.sort((a: any, b: any) => a.id.localeCompare(b.id));
 
-            const addFragmentToSite = (fragment: any, siteId: string) => {
-                if (!siteFragmentsMap.has(siteId)) {
-                    siteFragmentsMap.set(siteId, []);
-                }
-                /*
-                    Create new fragment shard entries if multiple spawn entries are found for a fragment.
-                    This covers the instances where Niantic reuse shards within an event
-                    i.e. 65 shards for a 78 shard anomaly!
-                */
-                const spawnEvents = fragment.history.filter((h: any) => h.reason === HISTORY_REASONS.SPAWN).length;
-                if (spawnEvents > 1) {
-                    const fragments: any[] = [];
-                    let splitFragment: any;
-                    for (const historyItem of fragment.history.sort((a: any, b: any) => a.moveTimeMs.localeCompare(b.moveTimeMs))) {
-                        if (historyItem.reason === HISTORY_REASONS.SPAWN) {
-                            splitFragment = {
-                                id: fragment.id,
-                                history: [],
-                            };
-                            fragments.push(splitFragment);
-                        }
-                        splitFragment.history.push(historyItem);
-                    }
-                    siteFragmentsMap.get(siteId)!.push(...fragments);
-                } else {
-                    siteFragmentsMap.get(siteId)!.push(fragment);
-                }
-            };
-
             for (const fragment of sortedFragments) {
                 const fragmentSite = findSiteForFragment(fragment, sitesGeocode);
-                addFragmentToSite(fragment, fragmentSite.id);
+                if (!siteRawFragments.has(fragmentSite.id)) {
+                    siteRawFragments.set(fragmentSite.id, new Map());
+                }
+                const siteFragments = siteRawFragments.get(fragmentSite.id)!;
+                const existing = siteFragments.get(fragment.id);
+                if (!existing) {
+                    siteFragments.set(fragment.id, { ...fragment, history: [...fragment.history] });
+                    continue;
+                }
+                // Later exports win for a move they share with an earlier one.
+                const mergedHistory = new Map<string, any>(existing.history.map((h: any) => [historyKey(h), h]));
+                for (const historyItem of fragment.history) {
+                    mergedHistory.set(historyKey(historyItem), historyItem);
+                }
+                existing.history = [...mergedHistory.values()];
             }
         }
+    }
+
+    const siteFragmentsMap = new Map<string, any[]>();
+    for (const [siteId, siteFragments] of siteRawFragments) {
+        const fragmentsForSite: any[] = [];
+        for (const fragment of [...siteFragments.values()].sort((a, b) => a.id.localeCompare(b.id))) {
+            /*
+                Create new fragment shard entries if multiple spawn entries are found for a fragment.
+                This covers the instances where Niantic reuse shards within an event
+                i.e. 65 shards for a 78 shard anomaly!
+            */
+            const spawnEvents = fragment.history.filter((h: any) => h.reason === HISTORY_REASONS.SPAWN).length;
+            if (spawnEvents > 1) {
+                let splitFragment: any;
+                for (const historyItem of fragment.history.sort((a: any, b: any) => a.moveTimeMs.localeCompare(b.moveTimeMs))) {
+                    if (historyItem.reason === HISTORY_REASONS.SPAWN) {
+                        splitFragment = {
+                            id: fragment.id,
+                            history: [],
+                        };
+                        fragmentsForSite.push(splitFragment);
+                    }
+                    splitFragment.history.push(historyItem);
+                }
+            } else {
+                fragmentsForSite.push(fragment);
+            }
+        }
+        siteFragmentsMap.set(siteId, fragmentsForSite);
     }
 
     const processedSites = Object.keys(allSites).map((siteId) => {
@@ -344,12 +363,12 @@ function applyFragmentsToSite(site: any, fragments: any[], siteTargetPortals: an
     if (shardMechanic && shardMechanic.waves && shardMechanic.waves.length > 1) {
         site.waves = [];
 
-        const baseline = ZonedDateTime.fromString(site.geocode.date);
+        const baseline = zdtFromString(site.geocode.date, getBasic);
 
         shardMechanic.waves.forEach((wave: any, index: number) => {
-            const waveStart = new Date(ZonedDateTime.epochMilliseconds(ZonedDateTime.add(baseline, Duration.fromFields({ minutes: wave.startOffset }))));
+            const waveStart = new Date(zdtAdd(baseline, durationFromFields({ minutes: wave.startOffset })).epochMilliseconds);
             // endOffset is inclusive of the minute, so we look until the start of the next minute
-            const waveEnd = new Date(ZonedDateTime.epochMilliseconds(ZonedDateTime.add(baseline, Duration.fromFields({ minutes: wave.endOffset + 1 }))));
+            const waveEnd = new Date(zdtAdd(baseline, durationFromFields({ minutes: wave.endOffset + 1 })).epochMilliseconds);
 
             const waveFragments = fragments.filter(fragment => {
                 const spawnTime = getFragmentSpawnTimeMs(fragment) ?? 0;
@@ -606,11 +625,12 @@ function processFragments({ fragments, portalLookup, sitePortals, siteTargetPort
                         }
                     }
 
+                    const linkTeam = historyItem?.linkCreatorTeam && getAbbreviatedTeam(historyItem.linkCreatorTeam);
                     shard.history.push({
                         ...shardHistoryItem,
                         portalId: originPortalId,
                         dest: destPortalId,
-                        team: historyItem.linkCreatorTeam && getAbbreviatedTeam(historyItem.linkCreatorTeam),
+                        team: linkTeam,
                         linkTime: historyItem.linkCreationTimeMs,
                     });
                     shard[moved] = true;
@@ -619,7 +639,7 @@ function processFragments({ fragments, portalLookup, sitePortals, siteTargetPort
                     const linkTime = historyItem.linkCreationTimeMs;
                     const newLink = {
                         linkTime,
-                        team: historyItem.linkCreatorTeam && getAbbreviatedTeam(historyItem.linkCreatorTeam),
+                        team: linkTeam,
                         moves: [{
                             origin: originPortalId,
                             dest: destPortalId,
@@ -631,7 +651,7 @@ function processFragments({ fragments, portalLookup, sitePortals, siteTargetPort
 
                     const existingPath = viewData.shardPaths[pathKey];
                     if (existingPath) {
-                        const existingLink = existingPath.links.find((link: any) => link.linkTime === linkTime);
+                        const existingLink = existingPath.links.find((link: any) => link.linkTime === linkTime && link.team === linkTeam);
                         if (existingLink) {
                             existingLink.moves.push({
                                 origin: originPortalId,

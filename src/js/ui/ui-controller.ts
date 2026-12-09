@@ -1,10 +1,10 @@
 import type * as L from "leaflet";
 import { IS_INITIAL_ROUTE_RENDER, IS_NAVIGATING_BACK, navigate, setViewDispatchers } from "../router.js";
-import { getSeriesLayer, getDetailsPanelContent as getSeriesDetailsContent, setupMarkerHover, getSeriesControl, initSeriesLayers, getLocalizedSeriesName } from "./series-renderer.js";
+import { refreshSeriesLayer, getDetailsPanelContent as getSeriesDetailsContent, setupMarkerHover, getSeriesControl, initSeriesLayers, getLocalizedSeriesName } from "./series-renderer.js";
 import { getSiteLayers, getDetailsPanelContent as getSiteDetailsContent, updateAllPolylineStyles, setActiveSiteLayer, getSiteControl } from "./site-renderer.js";
 import { updateDetailsPanel } from "./react/detailsPanelStore.js";
 import { handleCustomFile, getDetailsPanelContent as getCustomDetailsContent } from "./custom-file-handler.js";
-import { getDefaultSeriesId, getSeriesMetadata, getSeriesGeocode, getSeriesResult } from "../data/data-store.js";
+import { getDefaultSeriesId, getSeriesMetadata, getSeriesGeocode, getSeriesResult, loadSeriesData, isSeriesDataLoaded } from "../data/data-store.js";
 import { CUSTOM_SERIES_ID } from "../constants.js";
 import { t } from "../i18n/index.js";
 import { updateSeasonScore } from "./react/seasonScoreStore.js";
@@ -68,13 +68,43 @@ function deactivateMotionLayer(): void {
     setAnimationAvailable(false);
 }
 
+// Each route render gets a token. Series data is fetched on demand, so a slow
+// response must not render over a route the user has already left.
+let routeRenderToken = 0;
+
+interface RouteContext {
+    token: number;
+    // Captured before awaiting: the router clears these flags synchronously
+    // once the dispatcher returns, which would otherwise happen mid-fetch.
+    isInitialRender: boolean;
+    isNavigatingBack: boolean;
+}
+
+function beginRouteRender(): RouteContext {
+    routeRenderToken++;
+    return {
+        token: routeRenderToken,
+        isInitialRender: IS_INITIAL_ROUTE_RENDER,
+        isNavigatingBack: IS_NAVIGATING_BACK,
+    };
+}
+
+async function ensureSeriesData(seriesId: string, route: RouteContext): Promise<boolean> {
+    if (!isSeriesDataLoaded(seriesId)) {
+        await loadSeriesData(seriesId);
+    }
+    return route.token === routeRenderToken && Boolean(map);
+}
+
 const mapDispatchers = {
-    displaySeriesDetails: (seriesId: string) => {
+    displaySeriesDetails: async (seriesId: string) => {
         if (!map) return;
+        const route = beginRouteRender();
         updateSeasonScoreBanner(seriesId);
         cleanupLayers({ seriesId });
 
-        const seriesLayer = getSeriesLayer(seriesId);
+        if (!await ensureSeriesData(seriesId, route)) return;
+        const seriesLayer = refreshSeriesLayer(seriesId);
         if (seriesLayer && !map.hasLayer(seriesLayer)) {
             map.addLayer(seriesLayer);
         }
@@ -98,13 +128,16 @@ const mapDispatchers = {
 
         const flyAction = () => { map!.flyTo([0, 0], 2, { duration: 1 }); }
         const viewAction = () => { map!.setView([0, 0], 2, { duration: 0 }); }
-        performMapMoveAction(flyAction, viewAction);
+        performMapMoveAction(flyAction, viewAction, route);
     },
-    displaySiteDetails: (seriesId: string, siteNavigationId: string) => {
+    displaySiteDetails: async (seriesId: string, siteNavigationId: string) => {
         if (!map) return;
+        const route = beginRouteRender();
         updateSeasonScoreBanner(seriesId);
         const siteId = seriesId + "-" + siteNavigationId;
         cleanupLayers({ siteId });
+
+        if (!await ensureSeriesData(seriesId, route)) return;
 
         const siteLayers = getSiteLayers(seriesId, siteId);
         if (!siteLayers) return;
@@ -152,15 +185,18 @@ const mapDispatchers = {
         if (siteBounds && siteBounds.isValid()) {
             const flyAction = () => { map!.flyToBounds(siteBounds!, { duration: 1 }); }
             const viewAction = () => { (map!.fitBounds as (bounds: L.LatLngBounds, extraArg: number, options: L.FitBoundsOptions) => void)(siteBounds!, 2, { duration: 0 }); }
-            restartShardMotionAfterMapMove(map, () => performMapMoveAction(flyAction, viewAction));
+            restartShardMotionAfterMapMove(map, () => performMapMoveAction(flyAction, viewAction, route));
         }
     },
-    displayWaveDetails: (seriesId: string, siteNavigationId: string, waveId: string) => {
+    displayWaveDetails: async (seriesId: string, siteNavigationId: string, waveId: string) => {
         if (!map) return;
+        const route = beginRouteRender();
         updateSeasonScoreBanner(seriesId);
 
         const siteId = seriesId + "-" + siteNavigationId;
         cleanupLayers({ siteId, waveId });
+
+        if (!await ensureSeriesData(seriesId, route)) return;
 
         const siteLayers = getSiteLayers(seriesId, siteId);
         if (!siteLayers) return;
@@ -207,10 +243,11 @@ const mapDispatchers = {
         if (siteBounds && siteBounds.isValid()) {
             const flyAction = () => { map!.flyToBounds(siteBounds!, { duration: 1 }); }
             const viewAction = () => { (map!.fitBounds as (bounds: L.LatLngBounds, extraArg: number, options: L.FitBoundsOptions) => void)(siteBounds!, 2, { duration: 0 }); }
-            restartShardMotionAfterMapMove(map, () => performMapMoveAction(flyAction, viewAction));
+            restartShardMotionAfterMapMove(map, () => performMapMoveAction(flyAction, viewAction, route));
         }
     },
     showDefaultView: () => {
+        beginRouteRender();
         const defaultSeriesId = getDefaultSeriesId();
         if (defaultSeriesId) navigate(`#/${defaultSeriesId}`);
     },
@@ -363,12 +400,12 @@ function cleanupLayers(target: { seriesId?: string; siteId?: string; waveId?: st
     waveControlPanel = null;
 }
 
-function performMapMoveAction(flyAction: () => void, viewAction: () => void): void {
-    const isSwipeBackGesture = IS_NAVIGATING_BACK && IS_MAP_INTERACTION_ACTIVE;
+function performMapMoveAction(flyAction: () => void, viewAction: () => void, route: RouteContext): void {
+    const isSwipeBackGesture = route.isNavigatingBack && IS_MAP_INTERACTION_ACTIVE;
     // During initial route restoration, viewport sizing and min-zoom work can
     // interrupt Leaflet's fly animation and leave the camera at the default
     // world view. Set the restored route synchronously; animate later actions.
-    const shouldAnimate = !IS_INITIAL_ROUTE_RENDER && !isSwipeBackGesture;
+    const shouldAnimate = !route.isInitialRender && !isSwipeBackGesture;
 
     const viewMethod = shouldAnimate ? flyAction : viewAction;
     viewMethod();

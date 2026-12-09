@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { REPO_URL } from "../../constants.js";
 import Paper from "@mui/material/Paper";
 import IconButton from "@mui/material/IconButton";
 import RemoveIcon from "@mui/icons-material/Remove";
@@ -33,13 +34,14 @@ function setupGroupToggles(containerElement: HTMLElement): () => void {
             const list = group.nextElementSibling as HTMLElement | null;
             if (!list || !list.classList.contains('group-list')) return;
 
-            const buttons = list.querySelectorAll<HTMLElement>('.nav-item');
+            // Hide the whole row (name + score/status), not just the button.
+            const rows = list.querySelectorAll<HTMLElement>('.site-row');
             let hasMatch = false;
 
-            buttons.forEach(btn => {
-                const text = btn.textContent?.toLowerCase() ?? '';
+            rows.forEach(row => {
+                const text = row.querySelector('.nav-item')?.textContent?.toLowerCase() ?? '';
                 const matches = !query || text.includes(query);
-                btn.style.display = matches ? '' : 'none';
+                row.style.display = matches ? '' : 'none';
                 if (matches) hasMatch = true;
             });
 
@@ -76,10 +78,11 @@ export function DetailsPanelReact(): React.JSX.Element {
         return setupGroupToggles(el);
     }, []);
 
-    const cloudflareCommit = __APP_VERSION__.match(/@([0-9a-f]{7})$/)?.[1];
-    const versionHref = cloudflareCommit
-        ? `https://github.com/roastdot/ingress-shards.github.io/commit/${cloudflareCommit}`
-        : 'https://github.com/roastdot/ingress-shards.github.io/releases';
+    // "branch@abc1234" (Cloudflare Pages) or "1.50.0-35-gabc1234" (git describe).
+    const buildCommit = __APP_VERSION__.match(/(?:@|-g)([0-9a-f]{7,40})(?:-dirty)?$/)?.[1];
+    const versionHref = buildCommit
+        ? `${REPO_URL}/commit/${buildCommit}`
+        : `${REPO_URL}/releases`;
     const versionLabel = /^\d+\.\d+\.\d+/.test(__APP_VERSION__)
         ? `v${__APP_VERSION__}`
         : __APP_VERSION__;

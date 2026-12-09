@@ -1,5 +1,7 @@
 import "leaflet/dist/leaflet.css";
-import 'flag-icon-css/css/flag-icons.min.css';
+import "maplibre-gl/dist/maplibre-gl.css";
+import { setWorkerUrl } from "maplibre-gl";
+import "../../gen/flag-icons.css";
 import "../assets/main.css";
 import { createRoot } from "react-dom/client";
 import { initMap, restoreRequested3DView } from "./ui/map/map-manager.js";
@@ -7,6 +9,10 @@ import { initDataStore } from "./data/data-store.js";
 import { initController } from "./ui/ui-controller.js";
 import { initI18n } from "./i18n/index.js";
 import { AppChrome } from "./ui/react/AppChrome.js";
+
+// The worker is copied next to the bundle (see webpack.common.js). Resolve it
+// against the document so it also works under the GitHub Pages project subpath.
+setWorkerUrl(new URL('js/maplibre-gl-worker.mjs', document.baseURI).href);
 
 const ROUTE_RESTORE_PARAM = 'ism-route';
 

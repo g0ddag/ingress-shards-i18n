@@ -1,8 +1,10 @@
 import * as L from "leaflet";
+import "@maplibre/maplibre-gl-leaflet";
 import "leaflet-providers";
 import "leaflet.motion";
 import "leaflet-relief";
 import { IS_TOUCH_SUPPORTED } from "../event-handler.js";
+import { Gcj02TileLayer } from "./gcj02-tile-layer.js";
 import { decodeElevation, getTileElevationGrid, hsvToRgb, computeHillshadeIntensity } from "./elevation.js";
 import { getColorMode, subscribeColorMode } from "../react/colorModeStore.js";
 import { t } from "../../i18n/index.js";
@@ -21,6 +23,13 @@ const VERTICAL_WORLD_BOUNDS: L.LatLngBoundsExpression = [
     [-WEB_MERCATOR_MAX_LATITUDE, -1_000_000_000],
     [WEB_MERCATOR_MAX_LATITUDE, 1_000_000_000],
 ];
+
+function createCartoVectorLayer(style: "positron" | "dark-matter" | "voyager"): L.Layer {
+    const keyParam = __CARTO_API_KEY__ ? `?key=${encodeURIComponent(__CARTO_API_KEY__)}` : '';
+    return L.maplibreGL({
+        style: `https://basemaps.cartocdn.com/gl/${style}-gl-style/style.json${keyParam}`,
+    });
+}
 
 export function initMap(): L.Map {
     const map = L.map("map", {
@@ -44,18 +53,30 @@ export function initMap(): L.Map {
     createCustomPanes(map);
     keepMapSizedToViewport(map);
 
-    const lightThemeLayer = tileLayerProvider("CartoDB.Positron");
-    const darkThemeLayer = tileLayerProvider("CartoDB.DarkMatter");
+    // CARTO's raster basemap tiles now render an "API KEY REQUIRED" placeholder
+    // for anonymous requests, so the CARTO styles are drawn from its vector GL
+    // styles instead. CARTO_API_KEY is optional and appended when configured.
+    const lightThemeLayer = createCartoVectorLayer("positron");
+    const darkThemeLayer = createCartoVectorLayer("dark-matter");
     const baseMaps: Record<string, L.Layer> = {
         OSM: tileLayerProvider("OpenStreetMap.Mapnik"),
         "CartoDB Positron": lightThemeLayer,
         "CartoDB Dark Matter": darkThemeLayer,
+        "CartoDB Voyager": createCartoVectorLayer("voyager"),
         "ESRI WorldImagery": tileLayerProvider("Esri.WorldImagery"),
         "ESRI WorldTopoMap": tileLayerProvider('Esri.WorldTopoMap'),
-        "Google Hybrid": L.tileLayer("https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}", {
-            maxZoom: 20,
-            subdomains: ["mt0", "mt1", "mt2", "mt3"],
-        }),
+        // Google's imagery is WGS-84, but its road/label overlay is GCJ-02 in
+        // mainland China, so the overlay is drawn separately and re-aligned there.
+        "Google Hybrid": L.layerGroup([
+            L.tileLayer("https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {
+                maxZoom: 20,
+                subdomains: ["mt0", "mt1", "mt2", "mt3"],
+            }),
+            new Gcj02TileLayer("https://{s}.google.com/vt/lyrs=h&x={x}&y={y}&z={z}", {
+                maxZoom: 20,
+                subdomains: ["mt0", "mt1", "mt2", "mt3"],
+            }),
+        ]),
     };
 
     const setThemeBaseLayer = () => {
@@ -78,16 +99,6 @@ export function initMap(): L.Map {
         options: { position: 'topleft' },
         onAdd: function (this: any) {
             this._div = L.DomUtil.create('div', 'elevation-legend');
-            this._div.style.background = 'rgba(255, 255, 255, 0.9)';
-            this._div.style.border = '1px solid #ccc';
-            this._div.style.borderRadius = '2px';
-            this._div.style.fontSize = '12px';
-            this._div.style.fontFamily = 'monospace';
-            this._div.style.fontWeight = 'bold';
-            this._div.style.marginTop = '10px';
-            this._div.style.width = '75px';
-            // Start visible if the layer is on, otherwise hidden until data confirms visibility
-            this._div.style.display = 'none';
             this.update(currentMin, currentMax);
             return this._div;
         },
@@ -100,10 +111,7 @@ export function initMap(): L.Map {
                 const hue = 210 - ratio * 180;
                 const rgb = hsvToRgb(hue, 1, 1);
 
-                html += `
-                    <div style="background: rgb(${rgb[0]},${rgb[1]},${rgb[2]}); color: #000; text-align: center; white-space: nowrap; overflow: hidden; padding: 1px 0;">
-                        ${val.toFixed(0)} m
-                    </div>`;
+                html += `<div class="elevation-legend-item" style="background: rgb(${rgb[0]},${rgb[1]},${rgb[2]});">${val.toFixed(0)} m</div>`;
             }
             this._div.innerHTML = html;
         },

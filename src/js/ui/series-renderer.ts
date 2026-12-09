@@ -7,9 +7,10 @@ import { getScoresText } from "./site-renderer.js";
 import { getSeriesMetadata, getSeriesGeocode, getSiteData, getAllSeriesIds } from "../data/data-store.js";
 import { formatIsoToShortDate, getTimeRemaining, getActiveEventRemaining } from "../shared/date-helpers.js";
 import { getFlagTooltipHtml } from "./ui-formatters.js";
-import * as ZonedDateTime from "temporal-polyfill/fns/zoneddatetime";
-import * as Now from "temporal-polyfill/fns/now";
-import * as Duration from "temporal-polyfill/fns/duration";
+import { fromString as zdtFromString, add as zdtAdd, compare as zdtCompare } from "temporal-polyfill/fns/ZonedDateTime";
+import { zonedDateTimeISO } from "temporal-polyfill/fns/Now";
+import { fromFields as durationFromFields } from "temporal-polyfill/fns/Duration";
+import { getBasic } from "temporal-polyfill/fns/Calendar";
 import { getEventDuration } from "../shared/event-helpers.js";
 import enlightenedLogoUrl from "../../images/faction-enlightened.svg";
 import resistanceLogoUrl from "../../images/faction-resistance.svg";
@@ -62,11 +63,11 @@ function getOutcome(siteData: SiteData | undefined): string {
 function isEventActive(site: SiteGeocodeEntry, seriesId: string): boolean {
     const durationMins = getEventDuration(site, seriesId);
 
-    const startTime = ZonedDateTime.fromString(site.date);
-    const endTime = ZonedDateTime.add(startTime, Duration.fromFields({ minutes: durationMins }));
-    const now = Now.zonedDateTimeISO(site.timezone);
+    const startTime = zdtFromString(site.date, getBasic);
+    const endTime = zdtAdd(startTime, durationFromFields({ minutes: durationMins }));
+    const now = zonedDateTimeISO(site.timezone);
 
-    return ZonedDateTime.compare(now, startTime) >= 0 && ZonedDateTime.compare(now, endTime) <= 0;
+    return zdtCompare(now, startTime) >= 0 && zdtCompare(now, endTime) <= 0;
 }
 
 function renderSeriesLayer(seriesId: string): SeriesLayer {
@@ -84,8 +85,8 @@ function renderSeriesLayer(seriesId: string): SeriesLayer {
         const hasFragments = (siteData?.fullEvent?.shards?.length ?? 0) > 0;
         const hasOrnaments = Object.values(siteData?.portals || {}).some(p => p.ornamentId);
 
-        const startTime = ZonedDateTime.fromString(site.date);
-        const now = Now.zonedDateTimeISO(site.timezone);
+        const startTime = zdtFromString(site.date, getBasic);
+        const now = zonedDateTimeISO(site.timezone);
 
         let phaseClass = '';
         let outcome = 'NONE';
@@ -97,7 +98,7 @@ function renderSeriesLayer(seriesId: string): SeriesLayer {
         } else if (isEventActive(site, seriesId)) {
             // Active phase: Event is happening now
             phaseClass = 'is-phase-active';
-        } else if (ZonedDateTime.compare(now, startTime) < 0) {
+        } else if (zdtCompare(now, startTime) < 0) {
             // Scheduled sites should look pending, not disabled or cancelled.
             phaseClass = 'is-phase-upcoming';
         } else {
@@ -143,15 +144,15 @@ function renderSeriesLayer(seriesId: string): SeriesLayer {
 
         const flagHtml = site.country_code ? getFlagTooltipHtml(site.country_code.toLowerCase()) : '';
         const remainingTime = getTimeRemaining(site.date, site.timezone);
-        const isUpcoming = ZonedDateTime.compare(now, startTime) < 0;
+        const isUpcoming = zdtCompare(now, startTime) < 0;
         siteMarker._map3dNavigate = Boolean(siteData) && !isUpcoming;
         const timeRemainingText = remainingTime && !isUpcoming ? ` (${remainingTime})` : '';
 
         const eventDuration = getEventDuration(site, seriesId);
-        const endTime = ZonedDateTime.add(startTime, Duration.fromFields({ minutes: eventDuration }));
-        const completionGraceEnd = ZonedDateTime.add(endTime, Duration.fromFields({ days: 1 }));
-        const isComplete = ZonedDateTime.compare(now, endTime) > 0;
-        const isWithinCompletionGrace = ZonedDateTime.compare(now, completionGraceEnd) <= 0;
+        const endTime = zdtAdd(startTime, durationFromFields({ minutes: eventDuration }));
+        const completionGraceEnd = zdtAdd(endTime, durationFromFields({ days: 1 }));
+        const isComplete = zdtCompare(now, endTime) > 0;
+        const isWithinCompletionGrace = zdtCompare(now, completionGraceEnd) <= 0;
         const activeRemaining = getActiveEventRemaining(site.date, site.timezone, eventDuration);
 
         let siteTooltip = '';
@@ -180,7 +181,7 @@ function renderSeriesLayer(seriesId: string): SeriesLayer {
                 const siteUrl = `#/${seriesId}/${site.id.replace(seriesId + "-", "")}`;
                 addEventInteraction(siteMarker, 'click', () => { navigate(siteUrl); });
             }
-        } else if (ZonedDateTime.compare(startTime, now) < 0) {
+        } else if (zdtCompare(startTime, now) < 0) {
             siteTooltip += `<em>${t('series.no_data')}</em>`;
         }
         siteMarker.bindTooltip(siteTooltip, { permanent: false, direction: 'auto' });
@@ -201,30 +202,36 @@ export function initSeriesLayers(): void {
     }
 }
 
-export function updateCustomSeriesLayer(seriesId: string): void {
-    const currentSeriesLayer = seriesLayerCache.get(seriesId);
-    if (!currentSeriesLayer) return;
-    const currentSiteMarkers: SiteMarker[] = [];
-    currentSeriesLayer.eachLayer(function (layer) {
-        if (layer instanceof L.Marker) {
-            currentSiteMarkers.push(layer as SiteMarker);
-        }
-    });
-
-    const updatedSeriesLayer = renderSeriesLayer(seriesId);
-    updatedSeriesLayer.eachLayer(function (layer) {
-        const marker = layer as SiteMarker;
-        if (
-            layer instanceof L.Marker &&
-            marker._siteId &&
-            !currentSiteMarkers.find(m => m._siteId === marker._siteId)) {
-            currentSeriesLayer.addLayer(layer);
-        }
-    });
+export function updateCustomSeriesLayer(seriesId: string): SeriesLayer {
+    return refreshSeriesLayer(seriesId);
 }
 
-export function getSeriesLayer(seriesId: string): SeriesLayer | undefined {
-    return seriesLayerCache.get(seriesId);
+/**
+ * Re-renders a series' markers in place. The layer object itself is kept so the
+ * series layer control (which holds a reference to it) stays valid once the
+ * series data has been fetched on demand.
+ */
+export function refreshSeriesLayer(seriesId: string): SeriesLayer {
+    const updatedSeriesLayer = renderSeriesLayer(seriesId);
+    const existingSeriesLayer = seriesLayerCache.get(seriesId);
+    if (existingSeriesLayer) {
+        existingSeriesLayer.clearLayers();
+        updatedSeriesLayer.eachLayer(layer => {
+            existingSeriesLayer.addLayer(layer);
+        });
+        return existingSeriesLayer;
+    }
+    seriesLayerCache.set(seriesId, updatedSeriesLayer);
+    return updatedSeriesLayer;
+}
+
+export function getSeriesLayer(seriesId: string): SeriesLayer {
+    let layer = seriesLayerCache.get(seriesId);
+    if (!layer) {
+        layer = renderSeriesLayer(seriesId);
+        seriesLayerCache.set(seriesId, layer);
+    }
+    return layer;
 }
 
 export function getSeriesControl(): L.Control.Layers {
@@ -268,7 +275,12 @@ export function getDetailsPanelContent(seriesId: string): DetailsPanelContent {
 
     let content = '';
     if (metadata.year) {
-        content += `${t('series.year_label')} ${metadata.year}<br />`;
+        const yearStr = String(metadata.year);
+        const hasReview = typeof __REVIEW_YEARS__ !== 'undefined' && __REVIEW_YEARS__.includes(yearStr);
+        const yearHtml = hasReview
+            ? `<a href="review/${yearStr}/" target="_blank" rel="noopener noreferrer">${yearStr}</a>`
+            : yearStr;
+        content += `${t('series.year_label')} ${yearHtml}<br />`;
     }
     if (metadata.overviewUrl) {
         content += `<a href="${metadata.overviewUrl}" target="_blank">${t('series.season_overview')}</a><br /><br />`;
@@ -290,9 +302,9 @@ export function getDetailsPanelContent(seriesId: string): DetailsPanelContent {
                 const flag = site.country_code ? getFlagTooltipHtml(site.country_code.toLowerCase()) : '';
                 const siteUrl = `#/${metadata.id}/${site.id.replace(metadata.id + "-", "")}`;
                 const siteData = getSiteData(metadata.id, site.id);
-                const startTime = ZonedDateTime.fromString(site.date);
-                const now = Now.zonedDateTimeISO(site.timezone);
-                const isUpcoming = ZonedDateTime.compare(now, startTime) < 0;
+                const startTime = zdtFromString(site.date, getBasic);
+                const now = zonedDateTimeISO(site.timezone);
+                const isUpcoming = zdtCompare(now, startTime) < 0;
                 const canNavigate = Boolean(siteData) && !isUpcoming;
 
                 const scoresText = getScoresText({
@@ -306,15 +318,20 @@ export function getDetailsPanelContent(seriesId: string): DetailsPanelContent {
                     : !scoresText
                         ? t('series.no_data')
                         : '';
+                const statusHtml = scoresText && !isUpcoming
+                    ? `<span class="site-row-score">${scoresText}</span>`
+                    : `<span class="site-row-score nav-item-status">${informationalStatus}</span>`;
                 content += `
-                        <button
-                                class="nav-item${canNavigate ? '' : ' nav-item-informational'}"
-                                ${canNavigate ? `data-route="${siteUrl}"` : ''}
-                                data-site-id="${site.id}"
-                                id="${site.id}">
-                            ${flag} ${site.name}
-                        </button>
-                        ${scoresText && !isUpcoming ? ` ${scoresText}` : `<span class="nav-item-status">${informationalStatus}</span>`}<br />`;
+                        <div class="site-row">
+                            <button
+                                    class="nav-item${canNavigate ? '' : ' nav-item-informational'}"
+                                    ${canNavigate ? `data-route="${siteUrl}"` : ''}
+                                    data-site-id="${site.id}"
+                                    id="${site.id}">
+                                ${flag} <span class="site-row-name">${site.name}</span>
+                            </button>
+                            ${statusHtml}
+                        </div>`;
             });
         }
         content += `</div> `;

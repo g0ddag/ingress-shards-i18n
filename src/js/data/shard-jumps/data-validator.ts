@@ -1,21 +1,17 @@
-import * as Instant from "temporal-polyfill/fns/instant";
-import * as ZonedDateTime from "temporal-polyfill/fns/zoneddatetime";
+import {
+    fromEpochMilliseconds as instantFromEpochMilliseconds,
+    toZonedDateTimeISO,
+} from "temporal-polyfill/fns/Instant";
 
-import { FACTION_COLORS } from "../../constants.js";
-import { calculateShardActionSchedule, convertToCsv, formatTimeWithMs, formatDurationMs, formatZonedDateTimeWithMs } from "./data-helpers.js";
+import { calculateShardActionSchedule, formatTimeWithMs, formatDurationMs, formatZonedDateTimeWithMs } from "./data-helpers.js";
 
-const INDENT = '    ';
-
-
-export function validateProcessedSeriesData(processedSeriesData: Record<string, any>, seriesConfig: any, blueprints: any, verbose = false): any {
-    console.log(`ℹ️ Validating processed data: ${seriesConfig.name}, ${Object.keys(processedSeriesData).length} sites...`);
+export function validateProcessedSeriesData(processedSeriesData: Record<string, any>, seriesConfig: any, blueprints: any): any {
     const processedSites = Object.values(processedSeriesData);
-    const results = validateSites(processedSites, seriesConfig, blueprints, verbose);
-    console.log(`ℹ️ Validation complete.\n`);
+    const results = validateSites(processedSites, seriesConfig, blueprints);
     return results;
 }
 
-function validateSites(processedSites: any[], seriesConfig: any, blueprints: any, verbose = false): any {
+function validateSites(processedSites: any[], seriesConfig: any, blueprints: any): any {
     const seriesMissing: any[] = [];
     const seriesOutsideWindow: any[] = [];
     const seriesInvalidSequences: any[] = [];
@@ -98,7 +94,6 @@ function validateSites(processedSites: any[], seriesConfig: any, blueprints: any
                     const missingShardActions: any[] = [];
                     const shardActionsOutsideJumpWindow: any[] = [];
                     const invalidShardSequences: any[] = [];
-                    let invalidDespawnsCount = 0;
                     for (const [waveIndex, wave] of site.waves.entries() as IterableIterator<[number, any]>) {
                         const expectedWaveShards = (siteConfig && siteConfig.shardCounts) ? siteConfig.shardCounts[waveIndex] : shardMechanic.waves[waveIndex].quantity;
                         if (wave.shards.length !== expectedWaveShards) {
@@ -109,8 +104,8 @@ function validateSites(processedSites: any[], seriesConfig: any, blueprints: any
                             const expectedWaveSchedule = [...shardActionSchedule.waves[waveIndex]];
                             if (shard.history.length !== expectedWaveSchedule.length) {
                                 for (const historyItem of shard.history) {
-                                    const inst = Instant.fromEpochMilliseconds(Number(historyItem.moveTime));
-                                    const zonedDateTime = Instant.toZonedDateTimeISO(inst, site.geocode.timezone);
+                                    const inst = instantFromEpochMilliseconds(Number(historyItem.moveTime));
+                                    const zonedDateTime = toZonedDateTimeISO(inst, site.geocode.timezone);
 
                                     const expectedIndex = expectedWaveSchedule.findIndex((wsa: any) => {
                                         const actionMatches = (
@@ -120,8 +115,8 @@ function validateSites(processedSites: any[], seriesConfig: any, blueprints: any
                                         );
                                         if (!actionMatches) return false;
 
-                                        const actualMs = ZonedDateTime.epochMilliseconds(zonedDateTime);
-                                        const scheduledMs = ZonedDateTime.epochMilliseconds(wsa.time);
+                                        const actualMs = zonedDateTime.epochMilliseconds;
+                                        const scheduledMs = wsa.time.epochMilliseconds;
                                         return Math.abs(actualMs - scheduledMs) <= 60000;
                                     });
                                     if (expectedIndex !== -1) {
@@ -144,8 +139,8 @@ function validateSites(processedSites: any[], seriesConfig: any, blueprints: any
                                     const historyItem = shard.history[i];
                                     const scheduledItem = expectedWaveSchedule[i];
 
-                                    const inst = Instant.fromEpochMilliseconds(Number(historyItem.moveTime));
-                                    const zonedDateTime = Instant.toZonedDateTimeISO(inst, site.geocode.timezone);
+                                    const inst = instantFromEpochMilliseconds(Number(historyItem.moveTime));
+                                    const zonedDateTime = toZonedDateTimeISO(inst, site.geocode.timezone);
 
                                     const actionMatches = (
                                         (scheduledItem.action === "spawn" && historyItem.reason === "spawn") ||
@@ -153,8 +148,8 @@ function validateSites(processedSites: any[], seriesConfig: any, blueprints: any
                                     );
 
                                     if (actionMatches) {
-                                        const actualMs = ZonedDateTime.epochMilliseconds(zonedDateTime);
-                                        const scheduledMs = ZonedDateTime.epochMilliseconds(scheduledItem.time);
+                                        const actualMs = zonedDateTime.epochMilliseconds;
+                                        const scheduledMs = scheduledItem.time.epochMilliseconds;
                                         const diffMs = Math.abs(actualMs - scheduledMs);
                                         if (diffMs > 60000) {
                                             shardActionsOutsideJumpWindow.push({
@@ -253,15 +248,14 @@ function validateSites(processedSites: any[], seriesConfig: any, blueprints: any
                     }
                     if (missingShardActions.length > 0) {
                         missingShardActions.sort((a, b) => {
-                            const timeA = ZonedDateTime.epochMilliseconds(a.time);
-                            const timeB = ZonedDateTime.epochMilliseconds(b.time);
+                            const timeA = a.time.epochMilliseconds;
+                            const timeB = b.time.epochMilliseconds;
                             if (timeA !== timeB) {
                                 return timeA - timeB;
                             }
                             return a.shardId - b.shardId;
                         });
 
-                        console.log(`⚠️ Site ${site.geocode.id}: has ${missingShardActions.length} missing shard actions.`);
                         const tableData = missingShardActions.map(action => {
                             const formattedTime = formatZonedDateTimeWithMs(action.time);
                             return {
@@ -277,10 +271,9 @@ function validateSites(processedSites: any[], seriesConfig: any, blueprints: any
                     }
                     if (shardActionsOutsideJumpWindow.length > 0) {
                         shardActionsOutsideJumpWindow.sort((a, b) => {
-                            return ZonedDateTime.epochMilliseconds(a.actualTime) - ZonedDateTime.epochMilliseconds(b.actualTime);
+                            return a.actualTime.epochMilliseconds - b.actualTime.epochMilliseconds;
                         });
 
-                        console.log(`⚠️ Site ${site.geocode.id}: has ${shardActionsOutsideJumpWindow.length} shard actions outside the expected 1-minute window.`);
                         const tableData = shardActionsOutsideJumpWindow.map(action => {
                             const formattedActualTime = formatZonedDateTimeWithMs(action.actualTime);
                             const formattedScheduledTime = formatZonedDateTimeWithMs(action.scheduledTime);
@@ -300,7 +293,6 @@ function validateSites(processedSites: any[], seriesConfig: any, blueprints: any
                         seriesOutsideWindow.push(...tableData);
                     }
                     if (invalidShardSequences.length > 0) {
-                        console.log(`⚠️ Site ${site.geocode.id}: has ${invalidShardSequences.length} invalid shard jump sequences.`);
                         const tableData: any[] = [];
                         invalidShardSequences.sort((a, b) => {
                             if (a.wave !== b.wave) return a.wave - b.wave;
@@ -311,23 +303,7 @@ function validateSites(processedSites: any[], seriesConfig: any, blueprints: any
                         }
                         seriesInvalidSequences.push(...tableData);
                     }
-                    if (invalidDespawnsCount > 0) {
-                        console.log(`⚠️ Site ${site.geocode.id}: has ${invalidDespawnsCount} invalid despawn actions.`);
-                    }
                 }
-            }
-        }
-
-        if (site.fullEvent) {
-            for (const [shardPathKey, shardPath] of Object.entries(site.fullEvent.shardPaths) as Array<[string, any]>) {
-                if (shardPath.links && shardPath.jumps && shardPath.links.length > 0 && shardPath.jumps.length > 0) {
-                    console.log(`⚠️ Site ${site.geocode.id}: Shard path ${shardPathKey} with ${shardPath.links.length} links and ${shardPath.jumps.length}.`);
-                }
-                if (shardPath.jumps && shardPath.jumps.length > 1) {
-                    console.log(`⚠️ Site ${site.geocode.id}: ${shardPath.jumps.length} random teleports in shard path ${shardPathKey}.`);
-                }
-
-
             }
         }
 

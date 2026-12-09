@@ -129,36 +129,47 @@ npm run validate
 The UI entry point is `src/js/index.tsx`. React components are located in
 `src/js/ui/react`, while Leaflet rendering remains under `src/js/ui`.
 
-## Cloudflare Pages deployment
+## Cloudflare deployment
 
-The production site is deployed through Cloudflare Pages Git integration.
-Configure the Pages project with:
+`https://shards.ingress.observer/` is served by a Cloudflare Worker with static
+assets (`wrangler.jsonc`). The `Deploy to Cloudflare` workflow
+(`.github/workflows/deploy.yml`) typechecks, tests, builds and runs
+`wrangler deploy` on every push to `main` and on manual dispatch.
 
-| Setting | Value |
-| --- | --- |
-| Production branch | The branch used for production deployments |
-| Build command | `python -m pip install --prefer-binary -r requirements.txt && npm run build` |
-| Build output directory | `dist` |
-| Root directory | `/` |
+Repository settings it needs:
 
-Set `CESIUM_ION_TOKEN` as a Cloudflare Pages build variable to enable Cesium
-World Terrain. Use a dedicated public token with only `assets:read`, restrict it
-to the World Terrain asset, and allow requests only from the production domain.
-If the token is absent or terrain initialization fails, the 3D city view falls
-back to the WGS84 ellipsoid instead of failing to render.
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN` | secret | API token with Workers Scripts: Edit and Workers Routes: Edit |
+| `CLOUDFLARE_ACCOUNT_ID` | secret | Account that owns the Worker and the `ingress.observer` zone |
+| `CLOUDFLARE_WORKER_NAME` | variable | Name of the existing Worker (defaults to `ingress-shards`) |
+| `CESIUM_ION_TOKEN` | secret | Optional: Cesium World Terrain for the 3D view |
+| `CARTO_API_KEY` | secret | Optional: appended to the CARTO vector basemap styles |
 
-Cloudflare automatically injects `CF_PAGES_BRANCH` and
-`CF_PAGES_COMMIT_SHA`. Production builds use these values for the version shown
-in the details panel, for example `main@d115305`. `APP_VERSION` can still be set
-explicitly when a custom version label is required.
+Use a dedicated public Cesium ion token with only `assets:read`, restricted to
+the World Terrain asset and the production domain. Without it, the 3D city view
+falls back to the WGS84 ellipsoid instead of failing to render.
 
-Cloudflare builds emit root-relative, content-hashed asset URLs (for example,
-`/main.88090dbc.js`). Regular
-non-Cloudflare production builds retain the GitHub Pages project subpath.
+Builds with `PUBLIC_PATH=/` (as the workflow does) or on Cloudflare Pages
+(`CF_PAGES`) emit root-relative asset URLs; other production builds keep the
+GitHub Pages project subpath. The version shown in the details panel comes from
+`git describe` (or `CF_PAGES_BRANCH@CF_PAGES_COMMIT_SHA`), and `APP_VERSION`
+overrides it.
 
 The build runs the geocoder, processes and validates the source data, performs
 the statistics pass, and then bundles the React/TypeScript application with
 Webpack.
+
+## Upstream sync
+
+`.github/workflows/sync-upstream.yml` checks
+[ingress-shards/ingress-shards.github.io](https://github.com/ingress-shards/ingress-shards.github.io)
+daily. A clean merge (lockfile-only conflicts are regenerated) that passes the
+typecheck, tests and build is pushed to `main` and deployed. Anything else is
+pushed to the `upstream-sync` branch with a pull request for a manual merge.
+Add a `SYNC_TOKEN` secret (fine-grained PAT with Contents, Workflows and Pull
+requests read/write on this repository) so merges that change workflow files can
+be pushed; `GITHUB_TOKEN` cannot push those.
 
 ## Third-party assets
 

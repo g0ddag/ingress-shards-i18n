@@ -1,13 +1,11 @@
 import seriesMetadataFile from "../../../conf/series_metadata.json" with { type: "json" };
 import seriesGeocodeFile from "../../../gen/series_geocode.json" with { type: "json" };
-import seriesDataFile from "../../../gen/processed_series_data.json" with { type: "json" };
 import seriesResultsFile from "../../../conf/series_results.json" with { type: "json" };
 import { CUSTOM_SERIES_ID } from "../constants.js";
 import type { SeriesResult, SeriesMetadata, SeriesGeocode, SeriesSiteData, SiteData } from "../types/domain.js";
 
 const seriesMetadata = seriesMetadataFile as unknown as { series: SeriesMetadata[] };
 const seriesGeocode = seriesGeocodeFile as unknown as Record<string, { sites: Array<{ id: string; [key: string]: unknown }> }>;
-const seriesData = seriesDataFile as unknown as Record<string, SeriesSiteData>;
 const seriesResults = seriesResultsFile as unknown as { series: SeriesResult[] };
 const seriesResultsById = new Map(seriesResults.series.map((result) => [result.seriesId, result]));
 
@@ -56,15 +54,52 @@ export async function initDataStore(): Promise<void> {
         }
     }
 
-    for (const [seriesId, data] of Object.entries(seriesData)) {
-        if (seriesCache[seriesId]) {
-            seriesCache[seriesId].data = data;
-        }
-    }
-
     if (!defaultSeriesId && seriesMetadata.series.length > 0) {
         defaultSeriesId = seriesMetadata.series[0].id;
     }
+}
+
+const pendingSeriesLoads = new Map<string, Promise<SeriesSiteData | null>>();
+
+/**
+ * Per-series processed data is emitted as its own JSON file (gen/data ->
+ * dist/data) and fetched on demand, so the initial bundle only carries the
+ * lightweight metadata and geocode tables.
+ */
+export async function loadSeriesData(seriesId: string | null | undefined): Promise<SeriesSiteData | null> {
+    if (!seriesId) return null;
+
+    const entry = seriesCache[seriesId];
+    if (!entry) return null;
+    if (seriesId === CUSTOM_SERIES_ID) return entry.data ?? {};
+    if (entry.data) return entry.data;
+
+    const pending = pendingSeriesLoads.get(seriesId);
+    if (pending) return pending;
+
+    const load = (async () => {
+        try {
+            const response = await fetch(new URL(`data/${seriesId}.json`, document.baseURI).href);
+            if (!response.ok) {
+                console.warn(`Could not load series data for ${seriesId}: HTTP ${response.status}`);
+                return null;
+            }
+            const data = await response.json() as SeriesSiteData;
+            entry.data = data;
+            return data;
+        } catch (error) {
+            console.error(`Failed to fetch series data for ${seriesId}:`, error);
+            return null;
+        } finally {
+            pendingSeriesLoads.delete(seriesId);
+        }
+    })();
+    pendingSeriesLoads.set(seriesId, load);
+    return load;
+}
+
+export function isSeriesDataLoaded(seriesId: string): boolean {
+    return Boolean(seriesCache[seriesId]?.data);
 }
 
 export function getAllSeriesIds(): string[] {

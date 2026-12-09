@@ -1,5 +1,5 @@
 import * as L from "leaflet";
-import { HISTORY_REASONS, FACTION_COLORS, INGRESS_INTEL_PORTAL_LINK, EVENT_BRANDS, ORNAMENT_BRANDS, SIGNAL_COLOR, ORNAMENT_ONLY_COLOR, TARGET_ARTIFACT_IDS } from "../constants.js";
+import { HISTORY_REASONS, FACTION_COLORS, INGRESS_INTEL_PORTAL_LINK, EVENT_BRANDS, ORNAMENT_BRANDS, SIGNAL_COLOR, BACKGROUND_PORTAL_COLOR, TARGET_ARTIFACT_IDS } from "../constants.js";
 import { t, tChoice } from "../i18n/index.js";
 import shardIconUrl from '../../images/abaddon1_shard.png';
 import { getSiteData, getSeriesMetadata, getSeriesGeocode } from "../data/data-store.js";
@@ -7,9 +7,10 @@ import { getFlagTooltipHtml } from "./ui-formatters.js"
 import { formatEpochToLocalTime, formatIsoToShortDate, getTimeRemaining, getActiveEventRemaining } from "../shared/date-helpers.js";
 import { getEventDuration } from "../shared/event-helpers.js";
 import { getHexagonSVG } from "./marker-template.js";
-import * as ZonedDateTime from "temporal-polyfill/fns/zoneddatetime";
-import * as Now from "temporal-polyfill/fns/now";
-import * as Duration from "temporal-polyfill/fns/duration";
+import { fromString as zdtFromString, add as zdtAdd, compare as zdtCompare } from "temporal-polyfill/fns/ZonedDateTime";
+import { zonedDateTimeISO } from "temporal-polyfill/fns/Now";
+import { fromFields as durationFromFields } from "temporal-polyfill/fns/Duration";
+import { getBasic } from "temporal-polyfill/fns/Calendar";
 import type { PortalsMap, Faction, SiteData } from "../types/domain.js";
 import type { DetailsPanelContent } from "./series-renderer.js";
 import { getAnimationControlState, selectAnimationLink } from "./react/animationControlStore.js";
@@ -76,34 +77,23 @@ function renderSiteData({ seriesId, siteId, siteData }: { seriesId: string; site
                 });
                 pane = 'ornamentFrontPane';
             } else {
-                // 1b. The Visual Hexagon Frame (using custom color)
+                // 1b. The Visual Hexagon Frame (using custom color) with the
+                // portal dot drawn inside it as the only interactive area.
                 markerIcon = L.divIcon({
                     className: 'ornament-hexagon-marker',
-                    html: getHexagonSVG(ornamentColor),
+                    html: getHexagonSVG(ornamentColor, BACKGROUND_PORTAL_COLOR),
                     iconSize: [40, 40],
                     iconAnchor: [20, 20]
                 });
             }
 
+            const getTooltipHtml = () => formatPortalTooltip(portal, [], siteData.geocode.timezone);
             L.marker(latLng, {
                 icon: markerIcon,
-                interactive: false,
-                pane: pane,
-                opacity: 0.6
-            }).addTo(ornamentLayer);
-
-            // 2. The Interactive Anchor Pin (Opt-in)
-            const tooltipHtml = formatPortalTooltip(portal, [], siteData.geocode.timezone);
-            L.circleMarker(latLng, {
-                radius: 6,
-                color: ORNAMENT_ONLY_COLOR,
-                fillOpacity: 0.6,
-                opacity: 0.6,
-                weight: 1,
                 interactive: true,
-                pane: 'ornamentPane'
-            }).bindTooltip(tooltipHtml, { interactive: true })
-                .bindPopup(tooltipHtml, { closeButton: false, autoClose: true })
+                pane: pane
+            }).bindTooltip(getTooltipHtml, { interactive: true })
+                .bindPopup(getTooltipHtml, { closeButton: false, autoClose: true })
                 .addTo(ornamentLayer);
         }
     }
@@ -264,8 +254,9 @@ function renderShardLayer({ seriesId, siteId, shardData, portals, timezone, laye
 
         for (const shardPath of shardPathPoly.shardPaths) {
             const path = shardPathsMap.get(shardPath);
-            if (path) (path as any).shardPathPoly = shardPathPoly;
-            path?.on("mouseover", function () {
+            if (!path) continue;
+            (path as any).shardPathPoly = shardPathPoly;
+            path.on("mouseover", function () {
                 const state = getAnimationControlState();
                 if (state.playback === 'paused') return;
                 if (state.selectedLinkKey && state.selectedLinkKey !== shardPath) return;
@@ -459,7 +450,7 @@ function createPortalMarkers(portals: PortalsMap, portalHistoryMap: Record<strin
         if (portalHistory.length === 0 && !targetFaction) continue;
 
         const lastKnownTeam = getLastKnownTeam(portalHistory);
-        const portalTooltip = formatPortalTooltip(portal, portalHistory, timeZone, targetFaction);
+        const portalTooltip = () => formatPortalTooltip(portal, portalHistory, timeZone, targetFaction);
 
         portalHistory.forEach(([, shardHistory]) => {
             const shardHistoryReasons = shardHistory.flatMap((h: any) => h.reason);
@@ -494,7 +485,9 @@ function createPortalMarkers(portals: PortalsMap, portalHistoryMap: Record<strin
 }
 
 function formatPortalTooltip(portal: any, portalHistory: Array<[any, any[]]>, timeZone: string, targetFaction?: Faction | null): string {
-    const ornamentLabel = ORNAMENT_BRANDS[portal.ornamentId] ? t('blueprints.ornament.' + portal.ornamentId) : `${t('site.ornament_label')} ${portal.ornamentId}`;
+    const ornamentLabel = ORNAMENT_BRANDS[portal.ornamentId]
+        ? `${t('blueprints.ornament.' + portal.ornamentId)} (${portal.ornamentId})`
+        : `${t('site.ornament_label')} (${portal.ornamentId})`;
     const ornamentHtml = portal.ornamentId ? `<i>${ornamentLabel}</i><br/>` : '';
     const targetHtml = targetFaction ? `<strong><span style="color:${FACTION_COLORS[targetFaction]}">${targetFaction}</span></strong> <i>${t('site.target_portal')}</i><br/>` : '';
     const separator = portalHistory.length > 0 ? '<hr />' : '';
@@ -549,7 +542,8 @@ function renderShardPath(shardPath: any, shardPathPortals: any[], timeZone: stri
     let polyline: L.Polyline | undefined;
 
     if (shardPath.links && shardPath.links.length > 0) {
-        const { tooltip, coords, biDirectionalMoves } = formatLinkPathTooltip(shardPath, shardPathPortals, timeZone);
+        const { coords, biDirectionalMoves } = formatLinkPathTooltip(shardPath, shardPathPortals, timeZone);
+        const tooltip = () => formatLinkPathTooltip(shardPath, shardPathPortals, timeZone).tooltip;
         const linkColor = FACTION_COLORS[shardPath.links[shardPath.links.length - 1].team] || FACTION_COLORS.NEU;
 
         polyline = L.polyline(coords, {
@@ -559,7 +553,8 @@ function renderShardPath(shardPath: any, shardPathPortals: any[], timeZone: stri
         (polyline as any).biDirectionalJumps = biDirectionalMoves;
         polyline.bindTooltip(tooltip, { sticky: true }).bindPopup(tooltip, { sticky: true } as L.PopupOptions);
     } else if (shardPath.jumps && shardPath.jumps.length > 0) {
-        const { tooltip, coords } = formatJumpPathTooltip(shardPath, shardPathPortals, timeZone);
+        const { coords } = formatJumpPathTooltip(shardPath, shardPathPortals, timeZone);
+        const tooltip = () => formatJumpPathTooltip(shardPath, shardPathPortals, timeZone).tooltip;
 
         polyline = L.polyline(coords, {
             color: SIGNAL_COLOR,
@@ -642,16 +637,16 @@ export function getDetailsPanelContent(seriesId: string, siteId: string, waveId?
     if (!siteData || !siteGeocode) return { title: '', content: '' };
 
     const siteEventType = EVENT_BRANDS[siteGeocode.eventType];
-    const startTime = ZonedDateTime.fromString(siteGeocode.date);
+    const startTime = zdtFromString(siteGeocode.date, getBasic);
     const durationMins = getEventDuration(siteGeocode, seriesId);
-    const endTime = ZonedDateTime.add(startTime, Duration.fromFields({ minutes: durationMins }));
-    const now = Now.zonedDateTimeISO(siteGeocode.timezone);
+    const endTime = zdtAdd(startTime, durationFromFields({ minutes: durationMins }));
+    const now = zonedDateTimeISO(siteGeocode.timezone);
     let countdownSuffix = '';
 
-    if (ZonedDateTime.compare(now, startTime) < 0) {
+    if (zdtCompare(now, startTime) < 0) {
         const remaining = getTimeRemaining(siteGeocode.date, siteGeocode.timezone);
         countdownSuffix = ` (${t('site.starts_in_status', { remaining })})`;
-    } else if (ZonedDateTime.compare(now, startTime) >= 0 && ZonedDateTime.compare(now, endTime) <= 0) {
+    } else if (zdtCompare(now, startTime) >= 0 && zdtCompare(now, endTime) <= 0) {
         const remaining = getActiveEventRemaining(siteGeocode.date, siteGeocode.timezone, durationMins);
         countdownSuffix = ` (${t('site.active_status', { remaining })})`;
     }
@@ -695,8 +690,8 @@ export function getDetailsPanelContent(seriesId: string, siteId: string, waveId?
     }
 
     // Determine the actual time window of the shards event
-    let actualStart = ZonedDateTime.epochMilliseconds(startTime);
-    let actualEnd = ZonedDateTime.epochMilliseconds(endTime);
+    let actualStart = startTime.epochMilliseconds;
+    let actualEnd = endTime.epochMilliseconds;
 
     if (siteData.waves && siteData.waves.length > 0) {
         const firstWave = siteData.waves[0];

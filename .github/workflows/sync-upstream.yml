@@ -1,0 +1,162 @@
+name: Sync upstream
+
+# Checks ingress-shards/ingress-shards.github.io for new commits every day.
+#  - Merges cleanly (or only package-lock.json conflicts, which are regenerated)
+#    and typecheck + tests + build pass: the merge is pushed to main and deployed.
+#  - Otherwise: the merge attempt is pushed to the `upstream-sync` branch and a
+#    pull request is opened (or updated) for a manual merge.
+#
+# Pushing a merge that touches .github/workflows needs a token with the
+# `workflow` scope: add a fine-grained PAT (Contents + Workflows + Pull requests:
+# read/write on this repository) as the SYNC_TOKEN secret. Without it the
+# workflow falls back to GITHUB_TOKEN, which cannot push workflow changes.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  UPSTREAM_REPO: https://github.com/ingress-shards/ingress-shards.github.io.git
+  UPSTREAM_BRANCH: main
+  SYNC_BRANCH: upstream-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    outputs:
+      merged: ${{ steps.publish.outputs.merged }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Fetch upstream
+        id: fetch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "$UPSTREAM_REPO"
+          git fetch --no-tags upstream "$UPSTREAM_BRANCH"
+          if git merge-base --is-ancestor "upstream/$UPSTREAM_BRANCH" HEAD; then
+            echo "Already up to date with upstream."
+            echo "behind=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Upstream commits not in main:"
+            git log --oneline "HEAD..upstream/$UPSTREAM_BRANCH" | tee upstream-commits.txt
+            echo "behind=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge upstream
+        id: merge
+        if: steps.fetch.outputs.behind == 'true'
+        run: |
+          if git merge --no-ff --no-edit -m "chore: merge upstream ingress-shards/main" "upstream/$UPSTREAM_BRANCH"; then
+            echo "conflicts=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          conflicted="$(git diff --name-only --diff-filter=U)"
+          echo "Conflicted files:"; echo "$conflicted"
+          if [ "$conflicted" = "package-lock.json" ]; then
+            # Dependabot bumps upstream routinely conflict with this fork's lockfile:
+            # keep ours and let npm reconcile it with the merged package.json below.
+            git checkout --ours package-lock.json
+            echo "regenerate_lock=true" >> "$GITHUB_OUTPUT"
+            echo "conflicts=false" >> "$GITHUB_OUTPUT"
+          else
+            {
+              echo "conflicts=true"
+              echo "conflicted<<EOF"
+              echo "$conflicted"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+            git merge --abort
+          fi
+
+      - uses: actions/setup-python@v6
+        if: steps.merge.outputs.conflicts == 'false'
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - uses: actions/setup-node@v6
+        if: steps.merge.outputs.conflicts == 'false'
+        with:
+          node-version: "lts/*"
+          cache: "npm"
+
+      - name: Finish lockfile merge
+        if: steps.merge.outputs.regenerate_lock == 'true'
+        run: |
+          npm install --package-lock-only --ignore-scripts --allow-git=root
+          git add package-lock.json
+          git commit --no-edit
+
+      - name: Verify merge
+        id: verify
+        if: steps.merge.outputs.conflicts == 'false'
+        continue-on-error: true
+        run: |
+          pip install --prefer-binary -r requirements.txt
+          npm ci --allow-git=root
+          npm run typecheck
+          npm test
+          PUBLIC_PATH=/ npm run build
+
+      - name: Publish result
+        id: publish
+        if: steps.fetch.outputs.behind == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          CONFLICTS: ${{ steps.merge.outputs.conflicts }}
+          CONFLICTED: ${{ steps.merge.outputs.conflicted }}
+          VERIFY: ${{ steps.verify.outcome }}
+        run: |
+          if [ "$CONFLICTS" = "false" ] && [ "$VERIFY" = "success" ]; then
+            git push origin HEAD:main
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+            # A previous manual-merge PR is no longer needed.
+            pr="$(gh pr list --head "$SYNC_BRANCH" --state open --json number -q '.[0].number')"
+            if [ -n "$pr" ]; then
+              gh pr close "$pr" --delete-branch --comment "Upstream was merged automatically into main."
+            fi
+            exit 0
+          fi
+
+          echo "merged=false" >> "$GITHUB_OUTPUT"
+          if [ "$CONFLICTS" = "true" ]; then
+            # Offer upstream's tip so the conflicts can be resolved in the PR.
+            git push --force origin "upstream/$UPSTREAM_BRANCH:refs/heads/$SYNC_BRANCH"
+            reason="Merging upstream conflicts in:"$'\n'"$(echo "$CONFLICTED" | sed 's/^/- `/; s/$/`/')"
+          else
+            git push --force origin "HEAD:refs/heads/$SYNC_BRANCH"
+            reason="The merge is clean but typecheck, tests or the build failed: see ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          fi
+
+          body="$(printf 'Automatic upstream sync could not be completed.\n\n%s\n\nUpstream commits:\n```\n%s\n```\n' "$reason" "$(cat upstream-commits.txt)")"
+          pr="$(gh pr list --head "$SYNC_BRANCH" --state open --json number -q '.[0].number')"
+          if [ -n "$pr" ]; then
+            gh pr comment "$pr" --body "$body"
+          else
+            gh pr create --base main --head "$SYNC_BRANCH" \
+              --title "Sync upstream ingress-shards/main" --body "$body"
+          fi
+
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.merged == 'true'
+    # Pushes made with GITHUB_TOKEN do not trigger other workflows, so deploy here.
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: main
+    secrets: inherit

@@ -1,3 +1,6 @@
+// This fork's repository, linked from the GitHub button and the version label.
+export const REPO_URL = "https://github.com/g0ddag/ingress-shards-i18n";
+
 import eventBlueprints from "../../conf/event_blueprints.json" with { type: "json" };
 
 export const INGRESS_INTEL_PORTAL_LINK = 'https://intel.ingress.com/intel?pll='
@@ -22,7 +25,7 @@ export const FACTION_COLORS: Record<string, string> = {
 export const TIE_COLOR = "#AF00FF";
 export const SIGNAL_COLOR = "#FFCC00";
 export const NO_DATA_COLOR = "#777777";
-export const ORNAMENT_ONLY_COLOR = "#BDBDBD";
+export const BACKGROUND_PORTAL_COLOR = "#BDBDBD";
 export const HISTORY_REASONS = {
     SPAWN: "spawn",
     NO_MOVE: "no move",
@@ -31,7 +34,7 @@ export const HISTORY_REASONS = {
     DESPAWN: "despawn",
 } as const;
 
-export const SITE_AGGREGATION_DISTANCE = 10000;
+export const SITE_AGGREGATION_DISTANCE = 25000;
 export const CUSTOM_SERIES_ID = "custom";
 
 export function getAbbreviatedTeam(fullTeamName: string): string | undefined {

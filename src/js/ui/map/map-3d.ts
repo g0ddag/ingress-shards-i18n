@@ -112,13 +112,14 @@ interface GroundedShardAnimation extends Omit<ShardAnimation, "points"> {
 }
 
 function createImageryProvider(mode: "light" | "dark"): UrlTemplateImageryProvider {
-    const variant = mode === "light" ? "light_all" : "dark_all";
-    const retina = window.devicePixelRatio > 1 ? "@2x" : "";
+    // CARTO's anonymous raster tiles now return an "API KEY REQUIRED"
+    // placeholder, and Cesium cannot draw CARTO's vector styles. Esri's gray
+    // canvas basemaps keep the same muted look and are served without a key.
+    const variant = mode === "light" ? "World_Light_Gray_Base" : "World_Dark_Gray_Base";
     return new UrlTemplateImageryProvider({
-        url: `https://{s}.basemaps.cartocdn.com/${variant}/{z}/{x}/{y}${retina}.png`,
-        subdomains: ["a", "b", "c", "d"],
-        maximumLevel: 20,
-        credit: "© OpenStreetMap contributors © CARTO",
+        url: `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${variant}/MapServer/tile/{z}/{y}/{x}`,
+        maximumLevel: 16,
+        credit: "Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors",
     });
 }
 
@@ -1197,14 +1198,21 @@ function colorFromCss(css: string, alpha: number): Color {
     return (Color.fromCssColorString(css) ?? Color.CYAN).withAlpha(alpha);
 }
 
+// Leaflet tooltip/popup content may be a string, an element, or a function
+// evaluated on open (used to defer building expensive portal and link tooltips).
+function resolveLayerContent(layer: L.Layer, content: unknown): string | null {
+    const resolved = typeof content === "function" ? (content as (source: L.Layer) => unknown)(layer) : content;
+    if (typeof resolved === "string") return resolved;
+    if (resolved instanceof HTMLElement) return resolved.outerHTML;
+    return null;
+}
+
 function getBoundPopupHtml(layer: L.Layer): string | null {
-    const content = layer.getPopup?.()?.getContent();
-    return typeof content === "string" ? content : null;
+    return resolveLayerContent(layer, layer.getPopup?.()?.getContent());
 }
 
 function getBoundTooltipHtml(layer: L.Layer): string | null {
-    const content = layer.getTooltip?.()?.getContent();
-    return typeof content === "string" ? content : null;
+    return resolveLayerContent(layer, layer.getTooltip?.()?.getContent());
 }
 
 function normalizePoint(point: L.PointExpression | undefined): [number, number] | null {
