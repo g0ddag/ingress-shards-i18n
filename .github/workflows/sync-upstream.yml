@@ -109,9 +109,9 @@ jobs:
         run: |
           pip install --prefer-binary -r requirements.txt
           npm ci --allow-git=root
+          PUBLIC_PATH=/ npm run build
           npm run typecheck
           npm test
-          PUBLIC_PATH=/ npm run build
 
       - name: Publish result
         id: publish
