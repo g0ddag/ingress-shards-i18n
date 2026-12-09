@@ -4,911 +4,1772 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ingress Shards: 2026 Year in Review</title>
-  <link rel="canonical" href="https://ingress-shards.github.io/review/2026/" />
+  <link rel="canonical" href="https://shards.ingress.observer/review/2026/" />
   <link rel="icon" type="image/png" href="https://avatars.githubusercontent.com/u/255162759?s=200&v=4" />
   <meta name="description" content="2026 Ingress Shards year in review: highlights from each season, including scores, statistics, and memorable moments." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Ingress Shards Map" />
-  <meta property="og:url" content="https://ingress-shards.github.io/review/2026/" />
+  <meta property="og:url" content="https://shards.ingress.observer/review/2026/" />
   <meta property="og:title" content="Ingress Shards: 2026 Year in Review" />
   <meta property="og:description" content="2026 Ingress Shards year in review: highlights from each season, including scores, statistics, and memorable moments." />
   <meta property="og:image" content="https://avatars.githubusercontent.com/u/255162759?s=200&v=4" />
   <meta name="twitter:card" content="summary" />
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css" crossorigin="anonymous" />
   <style>
-    /* Strict Faction Palette: Blue and Green are PURELY reserved for RES & ENL */
+    /* Photon-inspired OLED dark system; Blue & Green strictly reserved for RES & ENL */
     :root {
-      --res-base: #0088FF;
-      --res-soft: #38bdf8;
-      --res-bg: rgba(0, 136, 255, 0.12);
-      --res-border: rgba(0, 136, 255, 0.35);
+      --page: #000000;
+      --surface-card: #101010;
+      --surface-card-hover: #151515;
+      --surface-inner: #080808;
+      --stroke: #202020;
+      --stroke-hover: #303030;
+      --hairline: rgba(255, 255, 255, 0.06);
 
-      --enl-base: #03DC03;
+      --ink: #ffffff;
+      --ink-75: rgba(255, 255, 255, 0.76);
+      --ink-50: rgba(255, 255, 255, 0.50);
+      --ink-30: rgba(255, 255, 255, 0.30);
+
+      --res-base: #0088ff;
+      --res-soft: #38bdf8;
+      --res-bg: rgba(0, 136, 255, 0.14);
+      --res-border: rgba(56, 189, 248, 0.55);
+
+      --enl-base: #03dc03;
       --enl-soft: #4ade80;
       --enl-bg: rgba(3, 220, 3, 0.12);
-      --enl-border: rgba(3, 220, 3, 0.35);
+      --enl-border: rgba(74, 222, 128, 0.50);
 
-      --background: #111113;
-      --card: #1c1c20;
-      --foreground: #f4f4f5;
-      --muted-foreground: #b8c0cc;
-      --border: rgba(255, 255, 255, 0.16);
+      --status-green: #1df078;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-card: 16px;
+      --radius-inner: 12px;
+      --radius-pill: 999px;
+      --ease: cubic-bezier(0.44, 0, 0.56, 1);
     }
 
-    .text-enl { color: var(--enl-soft); }
-    .text-res { color: var(--res-soft); }
-    .bg-enl-soft { background-color: var(--enl-bg); }
-    .bg-res-soft { background-color: var(--res-bg); }
-    .border-enl { border-color: var(--enl-border); }
-    .border-res { border-color: var(--res-border); }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-    /* Unified Subtle Dotted Link Styling (No Arrow) */
-    .intel-link {
+    html {
+      scroll-behavior: smooth;
+      background: var(--page);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--page);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    a {
       color: inherit;
-      text-decoration: underline;
-      text-decoration-style: dotted;
-      text-underline-offset: 2px;
-      transition: color 0.15s ease, text-decoration-color 0.15s ease;
+      text-decoration: none;
     }
-    .intel-link:hover {
-      color: #fbbf24;
-      text-decoration-color: #fbbf24;
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-res { color: var(--res-soft); }
+    .text-enl { color: var(--enl-soft); }
+
+    /* Top sticky glass navigation bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 60px;
+      background: rgba(0, 0, 0, 0.80);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1312px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-30);
+      transition: color 300ms var(--ease);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Photon signature luminous pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      padding: 9px 16px;
+      white-space: nowrap;
+      transition: transform 200ms var(--ease), background-color 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+    }
+
+    .pill:hover {
+      transform: translateY(-1px);
+    }
+
+    .pill-dark {
+      background: #000000;
+      color: var(--ink);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 0 6px 1px rgba(255, 255, 255, 0.28);
+    }
+
+    .pill-dark:hover {
+      background: #121212;
+      border-color: #ffffff;
+      box-shadow: inset 0 0 8px 2px rgba(255, 255, 255, 0.42);
+    }
+
+    .pill-white {
+      background: #ffffff;
+      color: #000000;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 0 6px 2px rgba(255, 255, 255, 0.55);
+      font-weight: 600;
+    }
+
+    .pill-white:hover {
+      background: #eaeaea;
+    }
+
+    .pill-res {
+      background: var(--res-bg);
+      color: var(--ink);
+      border: 1.5px solid var(--res-border);
+      box-shadow: inset 0 0 8px 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .pill-enl {
+      background: var(--enl-bg);
+      color: var(--ink);
+      border: 1.5px solid var(--enl-border);
+      box-shadow: inset 0 0 8px 1px rgba(74, 222, 128, 0.22);
+    }
+
+    /* Page container */
+    .container {
+      max-width: 1248px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Hero section */
+    .hero {
+      padding: 64px 0 40px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-50);
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-green);
+      box-shadow: 0 0 8px rgba(29, 240, 120, 0.65);
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 4.4vw, 3.25rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      max-width: 760px;
+    }
+
+    .hero-lead {
+      margin: 20px 0 0;
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      line-height: 1.55;
+      color: var(--ink-50);
+      max-width: 680px;
+    }
+
+    .hero-lead strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .faction-pill {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+    }
+
+    .faction-pill-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .faction-pill-score {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .faction-pill-pct {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Annual KPI Strip */
+    .kpi-strip {
+      position: relative;
+      margin-top: 36px;
+      background: var(--surface-card);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-card);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      overflow: hidden;
+    }
+
+    .kpi-strip::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--res-soft) 0%, var(--res-soft) 50.6%, var(--enl-soft) 50.6%, var(--enl-soft) 100%);
+      opacity: 0.75;
+    }
+
+    .kpi-cell {
+      padding: 22px 24px;
+      border-right: 1px solid var(--stroke);
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-50);
+      letter-spacing: -0.01em;
+    }
+
+    .kpi-value {
+      margin-top: 8px;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-50);
+    }
+
+    /* Section headers */
+    .section {
+      padding: 72px 0 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 620px;
+      margin: 0 auto 36px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      color: var(--ink);
+    }
+
+    .section-header p {
+      margin: 12px 0 0;
+      font-size: 16px;
+      color: var(--ink-50);
+      line-height: 1.5;
+    }
+
+    /* Season Cards with Photon Atmospheric Gradient Headers */
+    .seasons-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .seasons-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .season-card {
+      background: var(--surface-card);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 240ms var(--ease);
+    }
+
+    .season-card:hover {
+      border-color: var(--stroke-hover);
+    }
+
+    .season-banner {
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--stroke);
+    }
+
+    .season-gamma .season-banner {
+      background: radial-gradient(circle at 12% 0%, rgba(20, 184, 166, 0.34), transparent 62%),
+                  linear-gradient(180deg, rgba(20, 184, 166, 0.12) 0%, #101010 100%);
+    }
+
+    .season-orion .season-banner {
+      background: radial-gradient(circle at 12% 0%, rgba(139, 92, 246, 0.34), transparent 65%),
+                  linear-gradient(180deg, rgba(139, 92, 246, 0.12) 0%, #101010 100%);
+    }
+
+    .season-apollo .season-banner {
+      background: radial-gradient(circle at 12% 0%, rgba(249, 115, 22, 0.32), transparent 65%),
+                  linear-gradient(180deg, rgba(249, 115, 22, 0.11) 0%, #101010 100%);
+    }
+
+    .season-cygnus .season-banner {
+      background: radial-gradient(circle at 12% 0%, rgba(236, 72, 153, 0.32), transparent 65%),
+                  linear-gradient(180deg, rgba(236, 72, 153, 0.11) 0%, #101010 100%);
+    }
+
+    .season-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
     }
 
     .badge-link {
       display: inline-flex;
       flex-shrink: 0;
-      border-radius: 0.5rem;
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .badge-link:hover {
-      transform: scale(1.06);
-      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.35));
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      transition: transform 200ms var(--ease), border-color 200ms var(--ease);
     }
 
-    /* Pill-less Flag Link with Subtle Hover Scale & Custom Blue/Green Tooltip */
+    .badge-link:hover {
+      transform: scale(1.05);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+
+    .badge-link img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .season-title-wrap {
+      min-width: 0;
+    }
+
+    .season-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .season-quarter {
+      display: inline-block;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-50);
+    }
+
+    .season-scores {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .season-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .subevents-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      flex: 1;
+    }
+
+    .subevent-panel {
+      background: var(--surface-inner);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-inner);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .subevent-head {
+      text-align: center;
+    }
+
+    .subevent-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-75);
+      margin-bottom: 6px;
+    }
+
+    .subevent-desc {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-50);
+    }
+
+    /* Flag links & tooltips */
+    .flag-stage {
+      padding: 6px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .flag-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .flag-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 8px 10px;
+      justify-content: center;
+    }
+
+    .flag-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, auto);
+      gap: 8px;
+      justify-content: center;
+    }
+
     .flag-link {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       touch-action: manipulation;
-      transition: transform 0.15s ease, filter 0.15s ease;
+      transition: transform 160ms var(--ease), filter 160ms var(--ease);
     }
+
     @media (hover: hover) {
       .flag-link:hover {
-        transform: translateY(-1px) scale(1.1);
-        filter: drop-shadow(0 2px 6px rgba(251, 191, 36, 0.4));
+        transform: translateY(-2px) scale(1.12);
+        filter: drop-shadow(0 4px 10px rgba(255, 255, 255, 0.2));
       }
       .flag-link:hover .flag-tooltip {
         opacity: 1;
       }
     }
+
     .flag-link.tooltip-open {
-      transform: translateY(-1px) scale(1.1);
-      filter: drop-shadow(0 2px 6px rgba(251, 191, 36, 0.4));
+      transform: translateY(-2px) scale(1.12);
+      filter: drop-shadow(0 4px 10px rgba(255, 255, 255, 0.2));
     }
+
     .flag-link .fi {
-      border-radius: 3px;
-      width: 1.55em;
-      height: 1.16em;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      border-radius: 4px;
+      width: 1.75em;
+      height: 1.31em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
     }
+
     .flag-tooltip {
       pointer-events: none;
       opacity: 0;
       position: absolute;
-      bottom: calc(100% + 7px);
+      bottom: calc(100% + 9px);
       left: 50%;
       transform: translateX(-50%);
       white-space: nowrap;
       z-index: 30;
-      background: #18181b;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 0.5rem;
-      padding: 0.35rem 0.55rem;
-      font-size: 11px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-      transition: opacity 0.12s ease;
+      background: #141414;
+      border: 1px solid #2e2e2e;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ink);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+      transition: opacity 140ms var(--ease);
     }
+
     .flag-link:focus-visible .flag-tooltip,
     .flag-link.tooltip-open .flag-tooltip {
       opacity: 1;
     }
+
     .flag-row-edge-left > .flag-link:first-child .flag-tooltip {
       left: 0;
       transform: none;
     }
+
     .flag-grid-edge-right > .flag-link:nth-child(6n) .flag-tooltip {
       left: auto;
       right: 0;
       transform: none;
     }
+
+    /* Stat list inside season sub-panels */
+    .stat-list {
+      border-top: 1px solid var(--stroke);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12.5px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+
+    .stat-row:nth-child(odd) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .stat-key {
+      color: var(--ink-50);
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* Dotted Intel / external link */
+    .intel-link {
+      color: var(--ink-75);
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-decoration-color: rgba(255, 255, 255, 0.35);
+      text-underline-offset: 3px;
+      transition: color 160ms var(--ease), text-decoration-color 160ms var(--ease);
+    }
+
+    .intel-link:hover {
+      color: var(--ink);
+      text-decoration-color: var(--ink);
+    }
+
+    /* Highlights & Extremes Cards */
+    .bento-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .bento-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .bento-card {
+      background: var(--surface-card);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color 240ms var(--ease);
+    }
+
+    .bento-card:hover {
+      border-color: var(--stroke-hover);
+    }
+
+    .bento-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .bento-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .bento-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--ink-50);
+      flex-shrink: 0;
+    }
+
+    .bento-subtitle {
+      font-size: 12.5px;
+      color: var(--ink-50);
+    }
+
+    .record-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .record-item {
+      background: var(--surface-inner);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-inner);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex: 1;
+      transition: background-color 200ms var(--ease), border-color 200ms var(--ease);
+    }
+
+    .record-item:hover {
+      background: #0d0d0d;
+      border-color: var(--stroke-hover);
+    }
+
+    .record-main {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .record-metric {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .record-metric-neutral {
+      color: var(--ink);
+    }
+
+    .record-portals {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12.5px;
+    }
+
+    .record-portal-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .record-portal-label {
+      color: var(--ink-50);
+      margin-right: 4px;
+    }
+
+    .record-meta {
+      text-align: right;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .record-city {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .record-detail {
+      font-size: 11.5px;
+      color: var(--ink-50);
+    }
+
+    .record-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-50);
+    }
+
+    .stack-gap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Minimalist Photon Footer */
+    .footer {
+      margin-top: 88px;
+      border-top: 1px solid var(--hairline);
+      padding: 48px 0 56px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .footer-left {
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .footer-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--status-green);
+      font-weight: 500;
+    }
+
+    .footer-notes {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink-50);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .footer-cols {
+      display: flex;
+      gap: 56px;
+      flex-wrap: wrap;
+    }
+
+    .footer-col h4 {
+      margin: 0 0 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-75);
+    }
+
+    .footer-col ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-col a {
+      font-size: 14px;
+      color: var(--ink-30);
+      text-transform: lowercase;
+      letter-spacing: -0.01em;
+      transition: color 300ms var(--ease);
+    }
+
+    .footer-col a:hover {
+      color: var(--ink);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1080px) {
+      .seasons-row-3 {
+        grid-template-columns: 1fr;
+      }
+      .bento-2,
+      .bento-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .topbar-inner,
+      .container {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+      .nav-links {
+        display: none;
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-cell:nth-child(2) {
+        border-right: none;
+      }
+      .kpi-cell:nth-child(1),
+      .kpi-cell:nth-child(2) {
+        border-bottom: 1px solid var(--stroke);
+      }
+      .subevents-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding-top: 40px;
+      }
+      .section {
+        padding-top: 56px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .record-item {
+        flex-direction: column;
+      }
+      .record-meta {
+        text-align: left;
+      }
+      .nav-actions .pill-dark {
+        display: none;
+      }
+    }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 min-h-screen">
-  <div class="max-w-7xl mx-auto space-y-5">
-
-    <!-- Header Section with Radar Icon, Title, Attribution & High-Contrast Faction Pills -->
-    <header class="relative overflow-hidden rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 md:p-6 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <div class="flex-shrink-0 p-2 rounded-2xl bg-[#ff7700]/10 border border-[#ff7700]/30 shadow-inner">
-            <img src="https://avatars.githubusercontent.com/u/255162759?s=200&v=4" alt="Ingress Shards" class="w-12 h-12 md:w-14 md:h-14 rounded-xl" />
-          </div>
-          <div>
-            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight inline-block text-transparent bg-clip-text" style="background-image: linear-gradient(90deg, #22d3ee 0%, #a78bfa 35%, #f472b6 70%, #fbbf24 100%);">Ingress Shards: 2026 Year in Review</h1>
-            <p class="text-xs text-[var(--muted-foreground)] mt-1">
-              Observed on <a href="https://intel.ingress.com/intel" target="_blank" rel="noopener noreferrer" class="intel-link text-amber-400">Ingress Intel</a>
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-3 self-start sm:self-auto flex-shrink-0">
-          <div class="px-3.5 py-2 rounded-xl bg-res-soft border border-res">
-            <div class="text-[11px] font-extrabold text-res tracking-wider uppercase">Resistance</div>
-            <div class="text-xl font-black text-[var(--foreground)] leading-tight font-mono">
-              2,481.4 <span class="text-xs font-bold text-res">50.6%</span>
-            </div>
-          </div>
-          <div class="px-3.5 py-2 rounded-xl bg-enl-soft border border-enl">
-            <div class="text-[11px] font-extrabold text-enl tracking-wider uppercase">Enlightened</div>
-            <div class="text-xl font-black text-[var(--foreground)] leading-tight font-mono">
-              2,424.6 <span class="text-xs font-bold text-enl">49.4%</span>
-            </div>
-          </div>
+<body>
+  <nav class="topbar" aria-label="Primary navigation">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="../../" class="brand">
+          <img src="https://avatars.githubusercontent.com/u/255162759?s=200&v=4" alt="Ingress Shards" />
+          <span>Ingress Shards</span>
+        </a>
+        <div class="nav-links">
+          <a href="#overview">Overview</a>
+          <a href="#seasons">Seasons</a>
+          <a href="#highlights">Highlights</a>
+          <a href="#extremes">Extremes</a>
         </div>
       </div>
+      <div class="nav-actions">
+        <a href="https://intel.ingress.com/intel" target="_blank" rel="noopener noreferrer" class="pill pill-dark">Ingress Intel</a>
+        <a href="../../" class="pill pill-white">Open Map</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Hero & Annual Overview -->
+    <header id="overview" class="hero">
+      <div class="hero-eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>2026 ANNUAL TELEMETRY ARCHIVE</span>
+      </div>
+      <h1>Ingress Shards:<br>2026 Year in Review.</h1>
+      <p class="hero-lead">
+        Four seasons across <strong>45 sites</strong> and <strong>31 countries</strong> — tracking
+        <strong>2,565 Shards</strong> and <strong>4,700 scored link jumps</strong> observed on
+        <a href="https://intel.ingress.com/intel" target="_blank" rel="noopener noreferrer" class="intel-link">Ingress Intel</a>.
+      </p>
+
+      <div class="hero-actions">
+        <a href="../../" class="pill pill-white">Explore Interactive Map</a>
+        <div class="faction-pill pill-res">
+          <span class="faction-pill-label text-res">Resistance</span>
+          <span class="faction-pill-score">2,481.4</span>
+          <span class="faction-pill-pct text-res">50.6%</span>
+        </div>
+        <div class="faction-pill pill-enl">
+          <span class="faction-pill-label text-enl">Enlightened</span>
+          <span class="faction-pill-score">2,424.6</span>
+          <span class="faction-pill-pct text-enl">49.4%</span>
+        </div>
+      </div>
+
+      <!-- Annual KPI Strip -->
+      <section class="kpi-strip" aria-label="Annual statistics">
+        <div class="kpi-cell">
+          <div class="kpi-label">Global Footprint</div>
+          <div class="kpi-value mono">45 Sites</div>
+          <div class="kpi-sub">31 countries</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Shards Spawned</div>
+          <div class="kpi-value mono">2,565</div>
+          <div class="kpi-sub">82.8% moved</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Link Jumps Scored</div>
+          <div class="kpi-value mono">4,700</div>
+          <div class="kpi-sub">57 unscored</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Active Portals</div>
+          <div class="kpi-value mono">4,025</div>
+          <div class="kpi-sub">8,309 ornamented</div>
+        </div>
+      </section>
     </header>
 
-    <!-- Annual Stats -->
-    <section>
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 md:p-3.5 shadow-sm">
-        <div class="grid grid-cols-2 md:grid-cols-4 text-center">
-          <div class="py-2 md:py-1 px-3 border-b border-r md:border-b-0 border-[var(--border)]">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-400 block">Global Footprint</span>
-            <div class="mt-0.5 flex flex-col lg:flex-row items-center lg:items-baseline justify-center gap-0.5 lg:gap-1.5 lg:flex-wrap">
-              <span class="text-xl font-black text-[var(--foreground)]">45 Sites</span>
-              <span class="text-xs font-medium text-[var(--muted-foreground)]">(31 countries)</span>
-            </div>
-          </div>
-          <div class="py-2 md:py-1 px-3 border-b md:border-b-0 md:border-r border-[var(--border)]">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400 block">Shards Spawned</span>
-            <div class="mt-0.5 flex flex-col lg:flex-row items-center lg:items-baseline justify-center gap-0.5 lg:gap-1.5 lg:flex-wrap">
-              <span class="text-xl font-black text-[var(--foreground)]">2,565</span>
-              <span class="text-xs font-medium text-[var(--muted-foreground)]">(82.8% moved)</span>
-            </div>
-          </div>
-          <div class="py-2 md:py-1 px-3 border-r border-[var(--border)]">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 block">Link Jumps Scored</span>
-            <div class="mt-0.5 flex flex-col lg:flex-row items-center lg:items-baseline justify-center gap-0.5 lg:gap-1.5 lg:flex-wrap">
-              <span class="text-xl font-black text-[var(--foreground)]">4,700</span>
-              <span class="text-xs font-medium text-[var(--muted-foreground)]">(57 unscored)</span>
-            </div>
-          </div>
-          <div class="py-2 md:py-1 px-3">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-400 block">Active Portals</span>
-            <div class="mt-0.5 flex flex-col lg:flex-row items-center lg:items-baseline justify-center gap-0.5 lg:gap-1.5 lg:flex-wrap">
-              <span class="text-xl font-black text-[var(--foreground)]">4,025</span>
-              <span class="text-xs font-medium text-[var(--muted-foreground)]">(8,309 ornamented)</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Season Breakdown -->
-    <section>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[calc(40%-10px)_repeat(3,minmax(0,1fr))] gap-3">
-        
-        <div class="p-2.5 rounded-xl bg-[var(--card)] border border-teal-500/25 flex flex-col space-y-2.5 shadow-sm">
-          
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <a href="https://ingress.com/news/2026-plusgamma" target="_blank" rel="noopener noreferrer" class="badge-link" title="View Season Overview">
-          <img src="https://ingress.plus/api/files/i37o5ykupb5voix/l8mi1sc9582nd6n/pgamma_season_gold_pwiam7m7cu.png?thumb=128x128" alt="+Gamma Medal" crossorigin="anonymous" class="w-11 h-11 rounded-lg object-contain bg-black/20 p-0.5 border border-teal-500/30" loading="lazy" />
-        </a>
-        <div class="min-w-0">
-          <h3 class="text-base font-extrabold text-teal-400 leading-tight">
-            <a href="https://ingress.com/news/2026-plusgamma" target="_blank" rel="noopener noreferrer" class="intel-link" title="View Season Overview">+Gamma</a>
-          </h3>
-          <span class="text-xs font-semibold text-[var(--muted-foreground)]">Q1</span>
-        </div>
+    <section id="seasons" class="section">
+      <div class="section-header">
+        <h2>Seasons</h2>
+        <p>Four quarters of Shard operations — select any flag to inspect that city on the interactive map.</p>
       </div>
-      <div class="text-right font-mono text-xs font-bold leading-snug flex-shrink-0">
-        <div class="text-res">RES 1,538.2</div>
-        <div class="text-enl">ENL 1,227.8</div>
-      </div>
-    </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1">
-          <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between">
-            <div class="space-y-1 sm:min-h-[3.25rem]">
-              <span class="text-xs font-bold text-teal-400 uppercase tracking-wide block text-center">Investigation</span>
-              <p class="text-[11px] leading-snug text-[var(--muted-foreground)]">Contain shards in NL-1331 mobile research labs</p>
+
+      <div class="seasons-stack">
+        <!-- Q1 +Gamma (Full width with Investigation + Anomaly) -->
+        <article class="season-card season-gamma">
+          <div class="season-banner">
+            <div class="season-identity">
+              <a href="https://ingress.com/news/2026-plusgamma" target="_blank" rel="noopener noreferrer" class="badge-link" title="View Season Overview">
+                <img src="https://ingress.plus/api/files/i37o5ykupb5voix/l8mi1sc9582nd6n/pgamma_season_gold_pwiam7m7cu.png?thumb=128x128" alt="+Gamma Medal" crossorigin="anonymous" loading="lazy" />
+              </a>
+              <div class="season-title-wrap">
+                <h3 class="season-title">
+                  <a href="https://ingress.com/news/2026-plusgamma" target="_blank" rel="noopener noreferrer" class="intel-link" title="View Season Overview">+Gamma</a>
+                </h3>
+                <span class="season-quarter">Q1 &bull; Investigation &amp; Anomaly</span>
+              </div>
             </div>
-            <div class="my-auto py-1.5">
-              
-      <div class="flex flex-col items-center gap-1.5">
-        <div class="flag-row-edge-left flex justify-center gap-1.5">
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/shenyang" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-cn"></span>
-      <span class="flag-tooltip"><strong class="text-white">Shenyang, China</strong><br><span class="text-res font-mono font-bold">RES 0</span> &bull; <span class="text-enl font-mono font-bold">ENL 189</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/galle" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-lk"></span>
-      <span class="flag-tooltip"><strong class="text-white">Galle, Sri Lanka</strong><br><span class="text-res font-mono font-bold">RES 478</span> &bull; <span class="text-enl font-mono font-bold">ENL 0</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/jelgava" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-lv"></span>
-      <span class="flag-tooltip"><strong class="text-white">Jelgava, Latvia</strong><br><span class="text-res font-mono font-bold">RES 157</span> &bull; <span class="text-enl font-mono font-bold">ENL 36</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/karlovy-vary" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-cz"></span>
-      <span class="flag-tooltip"><strong class="text-white">Karlovy Vary, Czechia</strong><br><span class="text-res font-mono font-bold">RES 274</span> &bull; <span class="text-enl font-mono font-bold">ENL 0</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/mexico-city" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-mx"></span>
-      <span class="flag-tooltip"><strong class="text-white">Mexico City, Mexico</strong><br><span class="text-res font-mono font-bold">RES 278</span> &bull; <span class="text-enl font-mono font-bold">ENL 5</span></span>
-    </a></div>
-        <div class="flag-row-edge-left flex justify-center gap-1.5">
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/parepare" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-id"></span>
-      <span class="flag-tooltip"><strong class="text-white">Parepare, Indonesia</strong><br><span class="text-res font-mono font-bold">RES 0</span> &bull; <span class="text-enl font-mono font-bold">ENL 125</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/rouen" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-fr"></span>
-      <span class="flag-tooltip"><strong class="text-white">Rouen, France</strong><br><span class="text-res font-mono font-bold">RES 0</span> &bull; <span class="text-enl font-mono font-bold">ENL 332</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/santiago" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-cl"></span>
-      <span class="flag-tooltip"><strong class="text-white">Santiago, Chile</strong><br><span class="text-res font-mono font-bold">RES 120</span> &bull; <span class="text-enl font-mono font-bold">ENL 5</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/toronto" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-ca"></span>
-      <span class="flag-tooltip"><strong class="text-white">Toronto, Canada</strong><br><span class="text-res font-mono font-bold">RES 0</span> &bull; <span class="text-enl font-mono font-bold">ENL 167</span></span>
-    </a></div>
-      </div>
-            </div>
-            <div>
-              <div class="pt-1.5 text-[11px] space-y-0.5">
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Shards</span>
-        <strong class="font-mono">387</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Links</span>
-        <strong class="font-mono">206</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Jumps</span>
-        <strong class="font-mono">215</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Portals</span>
-        <strong class="font-mono">431</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Total Dist</span>
-        <strong class="font-mono">29km</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Avg Dist</span>
-        <strong class="font-mono">136 m/j</strong>
-      </div></div>
+            <div class="season-scores">
+              <div class="text-res">RES 1,538.2</div>
+              <div class="text-enl">ENL 1,227.8</div>
             </div>
           </div>
-          <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between">
-            <div class="space-y-1 sm:min-h-[3.25rem]">
-              <span class="text-xs font-bold text-teal-400 uppercase tracking-wide block text-center">Anomaly</span>
-              <p class="text-[11px] leading-snug text-[var(--muted-foreground)]">13 shards, 3 jumps, 4 targets / 30m wave &bull; 100 season pts split by best wave</p>
-            </div>
-            <div class="my-auto py-1.5">
-              <div class="grid grid-cols-3 gap-1.5 w-fit mx-auto justify-items-center">
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/lisbon" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-pt"></span>
-      <span class="flag-tooltip"><strong class="text-white">Lisbon, Portugal</strong><br><span class="text-res font-mono font-bold">RES 63</span> &bull; <span class="text-enl font-mono font-bold">ENL 37</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/charlotte" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-us"></span>
-      <span class="flag-tooltip"><strong class="text-white">Charlotte, NC, USA</strong><br><span class="text-res font-mono font-bold">RES 16.7</span> &bull; <span class="text-enl font-mono font-bold">ENL 83.3</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/hong-kong" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-hk"></span>
-      <span class="flag-tooltip"><strong class="text-white">Hong Kong</strong><br><span class="text-res font-mono font-bold">RES 34.9</span> &bull; <span class="text-enl font-mono font-bold">ENL 65.1</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/zagreb" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-hr"></span>
-      <span class="flag-tooltip"><strong class="text-white">Zagreb, Croatia</strong><br><span class="text-res font-mono font-bold">RES 29</span> &bull; <span class="text-enl font-mono font-bold">ENL 71</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/hyderabad" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-in"></span>
-      <span class="flag-tooltip"><strong class="text-white">Hyderabad, India</strong><br><span class="text-res font-mono font-bold">RES 29.3</span> &bull; <span class="text-enl font-mono font-bold">ENL 70.7</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-plusgamma/buenos-aires" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-ar"></span>
-      <span class="flag-tooltip"><strong class="text-white">Buenos Aires, Argentina</strong><br><span class="text-res font-mono font-bold">RES 58.3</span> &bull; <span class="text-enl font-mono font-bold">ENL 41.7</span></span>
-    </a></div>
-            </div>
-            <div>
-              <div class="pt-1.5 text-[11px] space-y-0.5">
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Shards</span>
-        <strong class="font-mono">468</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Links</span>
-        <strong class="font-mono">618</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Jumps</span>
-        <strong class="font-mono">675</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Portals</span>
-        <strong class="font-mono">757</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Total Dist</span>
-        <strong class="font-mono">164km</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Avg Dist</span>
-        <strong class="font-mono">243 m/j</strong>
-      </div></div>
-            </div>
-          </div></div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-[var(--card)] border border-violet-500/25 flex flex-col space-y-2.5 shadow-sm">
-          
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <a href="https://ingress.com/news/2026-orion" target="_blank" rel="noopener noreferrer" class="badge-link" title="View Season Overview">
-          <img src="https://ingress.plus/api/files/i37o5ykupb5voix/ulq7sreqyfxr3gd/orion_gold_nygjszbipy.png?thumb=128x128" alt="Orion Medal" crossorigin="anonymous" class="w-11 h-11 rounded-lg object-contain bg-black/20 p-0.5 border border-violet-500/30" loading="lazy" />
-        </a>
-        <div class="min-w-0">
-          <h3 class="text-base font-extrabold text-violet-400 leading-tight">
-            <a href="https://ingress.com/news/2026-orion" target="_blank" rel="noopener noreferrer" class="intel-link" title="View Season Overview">Orion</a>
-          </h3>
-          <span class="text-xs font-semibold text-[var(--muted-foreground)]">Q2</span>
-        </div>
-      </div>
-      <div class="text-right font-mono text-xs font-bold leading-snug flex-shrink-0">
-        <div class="text-res">RES 282.5</div>
-        <div class="text-enl">ENL 317.5</div>
-      </div>
-    </div>
-          
-          <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between flex-1">
-            <div class="space-y-1 sm:min-h-[3.25rem]">
-              <span class="text-xs font-bold text-violet-400 uppercase tracking-wide block text-center">Anomaly</span>
-              <p class="text-[11px] leading-snug text-[var(--muted-foreground)]">23 shards, 4 jumps, 6 targets / 30m wave &bull; 100 season pts split by best paired waves</p>
-            </div>
-            <div class="my-auto py-1.5">
-              <div class="grid grid-cols-3 gap-1.5 w-fit mx-auto justify-items-center">
-    <a href="https://ingress-shards.github.io/#/2026-orion/sydney" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-au"></span>
-      <span class="flag-tooltip"><strong class="text-white">Sydney, Australia</strong><br><span class="text-res font-mono font-bold">RES 16.9</span> &bull; <span class="text-enl font-mono font-bold">ENL 83.1</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-orion/prague" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-cz"></span>
-      <span class="flag-tooltip"><strong class="text-white">Prague, Czechia</strong><br><span class="text-res font-mono font-bold">RES 80.9</span> &bull; <span class="text-enl font-mono font-bold">ENL 19.1</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-orion/kure-city" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-jp"></span>
-      <span class="flag-tooltip"><strong class="text-white">Kure City, Japan</strong><br><span class="text-res font-mono font-bold">RES 36.4</span> &bull; <span class="text-enl font-mono font-bold">ENL 63.6</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-orion/jersey-city" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-us"></span>
-      <span class="flag-tooltip"><strong class="text-white">Jersey City, NJ, USA</strong><br><span class="text-res font-mono font-bold">RES 29.5</span> &bull; <span class="text-enl font-mono font-bold">ENL 70.5</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-orion/geneva" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-ch"></span>
-      <span class="flag-tooltip"><strong class="text-white">Geneva, Switzerland</strong><br><span class="text-res font-mono font-bold">RES 67</span> &bull; <span class="text-enl font-mono font-bold">ENL 33</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-orion/lima" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-pe"></span>
-      <span class="flag-tooltip"><strong class="text-white">Lima, Peru</strong><br><span class="text-res font-mono font-bold">RES 51.8</span> &bull; <span class="text-enl font-mono font-bold">ENL 48.2</span></span>
-    </a></div>
-            </div>
-            <div>
-              <div class="pt-1.5 text-[11px] space-y-0.5">
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Shards</span>
-        <strong class="font-mono">828</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Links</span>
-        <strong class="font-mono">1,450</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Jumps</span>
-        <strong class="font-mono">1,541</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Portals</span>
-        <strong class="font-mono">1,324</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Total Dist</span>
-        <strong class="font-mono">462km</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Avg Dist</span>
-        <strong class="font-mono">300 m/j</strong>
-      </div></div>
+
+          <div class="season-body">
+            <div class="subevents-grid-2">
+              <div class="subevent-panel">
+                <div class="subevent-head">
+                  <span class="subevent-tag">Investigation</span>
+                  <p class="subevent-desc">Contain shards in NL-1331 mobile research labs</p>
+                </div>
+                <div class="flag-stage">
+                  <div class="flag-row flag-row-edge-left">
+                    <a href="../../#/2026-plusgamma/shenyang" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-cn"></span>
+                      <span class="flag-tooltip"><strong>Shenyang, China</strong><br><span class="text-res mono">RES 0</span> &bull; <span class="text-enl mono">ENL 189</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/galle" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-lk"></span>
+                      <span class="flag-tooltip"><strong>Galle, Sri Lanka</strong><br><span class="text-res mono">RES 478</span> &bull; <span class="text-enl mono">ENL 0</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/jelgava" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-lv"></span>
+                      <span class="flag-tooltip"><strong>Jelgava, Latvia</strong><br><span class="text-res mono">RES 157</span> &bull; <span class="text-enl mono">ENL 36</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/karlovy-vary" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-cz"></span>
+                      <span class="flag-tooltip"><strong>Karlovy Vary, Czechia</strong><br><span class="text-res mono">RES 274</span> &bull; <span class="text-enl mono">ENL 0</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/mexico-city" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-mx"></span>
+                      <span class="flag-tooltip"><strong>Mexico City, Mexico</strong><br><span class="text-res mono">RES 278</span> &bull; <span class="text-enl mono">ENL 5</span></span>
+                    </a>
+                  </div>
+                  <div class="flag-row flag-row-edge-left">
+                    <a href="../../#/2026-plusgamma/parepare" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-id"></span>
+                      <span class="flag-tooltip"><strong>Parepare, Indonesia</strong><br><span class="text-res mono">RES 0</span> &bull; <span class="text-enl mono">ENL 125</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/rouen" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-fr"></span>
+                      <span class="flag-tooltip"><strong>Rouen, France</strong><br><span class="text-res mono">RES 0</span> &bull; <span class="text-enl mono">ENL 332</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/santiago" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-cl"></span>
+                      <span class="flag-tooltip"><strong>Santiago, Chile</strong><br><span class="text-res mono">RES 120</span> &bull; <span class="text-enl mono">ENL 5</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/toronto" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-ca"></span>
+                      <span class="flag-tooltip"><strong>Toronto, Canada</strong><br><span class="text-res mono">RES 0</span> &bull; <span class="text-enl mono">ENL 167</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="stat-list">
+                  <div class="stat-row"><span class="stat-key">Shards</span><span class="stat-val">387</span></div>
+                  <div class="stat-row"><span class="stat-key">Links</span><span class="stat-val">206</span></div>
+                  <div class="stat-row"><span class="stat-key">Jumps</span><span class="stat-val">215</span></div>
+                  <div class="stat-row"><span class="stat-key">Portals</span><span class="stat-val">431</span></div>
+                  <div class="stat-row"><span class="stat-key">Total Dist</span><span class="stat-val">29km</span></div>
+                  <div class="stat-row"><span class="stat-key">Avg Dist</span><span class="stat-val">136 m/j</span></div>
+                </div>
+              </div>
+
+              <div class="subevent-panel">
+                <div class="subevent-head">
+                  <span class="subevent-tag">Anomaly</span>
+                  <p class="subevent-desc">13 shards, 3 jumps, 4 targets / 30m wave &bull; 100 season pts split by best wave</p>
+                </div>
+                <div class="flag-stage">
+                  <div class="flag-grid-3">
+                    <a href="../../#/2026-plusgamma/lisbon" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-pt"></span>
+                      <span class="flag-tooltip"><strong>Lisbon, Portugal</strong><br><span class="text-res mono">RES 63</span> &bull; <span class="text-enl mono">ENL 37</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/charlotte" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-us"></span>
+                      <span class="flag-tooltip"><strong>Charlotte, NC, USA</strong><br><span class="text-res mono">RES 16.7</span> &bull; <span class="text-enl mono">ENL 83.3</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/hong-kong" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-hk"></span>
+                      <span class="flag-tooltip"><strong>Hong Kong</strong><br><span class="text-res mono">RES 34.9</span> &bull; <span class="text-enl mono">ENL 65.1</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/zagreb" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-hr"></span>
+                      <span class="flag-tooltip"><strong>Zagreb, Croatia</strong><br><span class="text-res mono">RES 29</span> &bull; <span class="text-enl mono">ENL 71</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/hyderabad" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-in"></span>
+                      <span class="flag-tooltip"><strong>Hyderabad, India</strong><br><span class="text-res mono">RES 29.3</span> &bull; <span class="text-enl mono">ENL 70.7</span></span>
+                    </a>
+                    <a href="../../#/2026-plusgamma/buenos-aires" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-ar"></span>
+                      <span class="flag-tooltip"><strong>Buenos Aires, Argentina</strong><br><span class="text-res mono">RES 58.3</span> &bull; <span class="text-enl mono">ENL 41.7</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="stat-list">
+                  <div class="stat-row"><span class="stat-key">Shards</span><span class="stat-val">468</span></div>
+                  <div class="stat-row"><span class="stat-key">Links</span><span class="stat-val">618</span></div>
+                  <div class="stat-row"><span class="stat-key">Jumps</span><span class="stat-val">675</span></div>
+                  <div class="stat-row"><span class="stat-key">Portals</span><span class="stat-val">757</span></div>
+                  <div class="stat-row"><span class="stat-key">Total Dist</span><span class="stat-val">164km</span></div>
+                  <div class="stat-row"><span class="stat-key">Avg Dist</span><span class="stat-val">243 m/j</span></div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-[var(--card)] border border-orange-500/25 flex flex-col space-y-2.5 shadow-sm">
-          
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <a href="https://ingress.com/news/2026-apollo" target="_blank" rel="noopener noreferrer" class="badge-link" title="View Season Overview">
-          <img src="https://ingress.plus/api/files/i37o5ykupb5voix/va12fhe9y6mm4cy/apollo_gold_ygkz4mgn14.png?thumb=128x128" alt="Apollo Medal" crossorigin="anonymous" class="w-11 h-11 rounded-lg object-contain bg-black/20 p-0.5 border border-orange-500/30" loading="lazy" />
-        </a>
-        <div class="min-w-0">
-          <h3 class="text-base font-extrabold text-orange-400 leading-tight">
-            <a href="https://ingress.com/news/2026-apollo" target="_blank" rel="noopener noreferrer" class="intel-link" title="View Season Overview">Apollo</a>
-          </h3>
-          <span class="text-xs font-semibold text-[var(--muted-foreground)]">Q3</span>
-        </div>
-      </div>
-      <div class="text-right font-mono text-xs font-bold leading-snug flex-shrink-0">
-        <div class="text-res">RES 280.7</div>
-        <div class="text-enl">ENL 319.3</div>
-      </div>
-    </div>
-          
-          <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between flex-1">
-            <div class="space-y-1 sm:min-h-[3.25rem]">
-              <span class="text-xs font-bold text-orange-400 uppercase tracking-wide block text-center">Anomaly</span>
-              <p class="text-[11px] leading-snug text-[var(--muted-foreground)]">23 shards, 4 jumps, 6 targets / 30m wave &bull; 100 season pts split by best paired waves</p>
+        </article>
+
+        <!-- Q2 Orion, Q3 Apollo, Q4 Cygnus (3-column Photon grid) -->
+        <div class="seasons-row-3">
+          <!-- Orion -->
+          <article class="season-card season-orion">
+            <div class="season-banner">
+              <div class="season-identity">
+                <a href="https://ingress.com/news/2026-orion" target="_blank" rel="noopener noreferrer" class="badge-link" title="View Season Overview">
+                  <img src="https://ingress.plus/api/files/i37o5ykupb5voix/ulq7sreqyfxr3gd/orion_gold_nygjszbipy.png?thumb=128x128" alt="Orion Medal" crossorigin="anonymous" loading="lazy" />
+                </a>
+                <div class="season-title-wrap">
+                  <h3 class="season-title">
+                    <a href="https://ingress.com/news/2026-orion" target="_blank" rel="noopener noreferrer" class="intel-link" title="View Season Overview">Orion</a>
+                  </h3>
+                  <span class="season-quarter">Q2</span>
+                </div>
+              </div>
+              <div class="season-scores">
+                <div class="text-res">RES 282.5</div>
+                <div class="text-enl">ENL 317.5</div>
+              </div>
             </div>
-            <div class="my-auto py-1.5">
-              <div class="grid grid-cols-3 gap-1.5 w-fit mx-auto justify-items-center">
-    <a href="https://ingress-shards.github.io/#/2026-apollo/helsinki" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-fi"></span>
-      <span class="flag-tooltip"><strong class="text-white">Helsinki, Finland</strong><br><span class="text-res font-mono font-bold">RES 82.1</span> &bull; <span class="text-enl font-mono font-bold">ENL 17.9</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-apollo/bogota" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-co"></span>
-      <span class="flag-tooltip"><strong class="text-white">Bogotá, Colombia</strong><br><span class="text-res font-mono font-bold">RES 42.6</span> &bull; <span class="text-enl font-mono font-bold">ENL 57.4</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-apollo/seoul" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-kr"></span>
-      <span class="flag-tooltip"><strong class="text-white">Seoul, South Korea</strong><br><span class="text-res font-mono font-bold">RES 35.1</span> &bull; <span class="text-enl font-mono font-bold">ENL 64.9</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-apollo/paris" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-fr"></span>
-      <span class="flag-tooltip"><strong class="text-white">Paris, France</strong><br><span class="text-res font-mono font-bold">RES 48.9</span> &bull; <span class="text-enl font-mono font-bold">ENL 51.1</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-apollo/singapore" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-sg"></span>
-      <span class="flag-tooltip"><strong class="text-white">Singapore</strong><br><span class="text-res font-mono font-bold">RES 63.4</span> &bull; <span class="text-enl font-mono font-bold">ENL 36.6</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-apollo/denver-co" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-us"></span>
-      <span class="flag-tooltip"><strong class="text-white">Denver, CO, USA</strong><br><span class="text-res font-mono font-bold">RES 8.6</span> &bull; <span class="text-enl font-mono font-bold">ENL 91.4</span></span>
-    </a></div>
+            <div class="season-body">
+              <div class="subevent-panel">
+                <div class="subevent-head">
+                  <span class="subevent-tag">Anomaly</span>
+                  <p class="subevent-desc">23 shards, 4 jumps, 6 targets / 30m wave &bull; 100 season pts split by best paired waves</p>
+                </div>
+                <div class="flag-stage">
+                  <div class="flag-grid-3">
+                    <a href="../../#/2026-orion/sydney" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-au"></span>
+                      <span class="flag-tooltip"><strong>Sydney, Australia</strong><br><span class="text-res mono">RES 16.9</span> &bull; <span class="text-enl mono">ENL 83.1</span></span>
+                    </a>
+                    <a href="../../#/2026-orion/prague" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-cz"></span>
+                      <span class="flag-tooltip"><strong>Prague, Czechia</strong><br><span class="text-res mono">RES 80.9</span> &bull; <span class="text-enl mono">ENL 19.1</span></span>
+                    </a>
+                    <a href="../../#/2026-orion/kure-city" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-jp"></span>
+                      <span class="flag-tooltip"><strong>Kure City, Japan</strong><br><span class="text-res mono">RES 36.4</span> &bull; <span class="text-enl mono">ENL 63.6</span></span>
+                    </a>
+                    <a href="../../#/2026-orion/jersey-city" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-us"></span>
+                      <span class="flag-tooltip"><strong>Jersey City, NJ, USA</strong><br><span class="text-res mono">RES 29.5</span> &bull; <span class="text-enl mono">ENL 70.5</span></span>
+                    </a>
+                    <a href="../../#/2026-orion/geneva" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-ch"></span>
+                      <span class="flag-tooltip"><strong>Geneva, Switzerland</strong><br><span class="text-res mono">RES 67</span> &bull; <span class="text-enl mono">ENL 33</span></span>
+                    </a>
+                    <a href="../../#/2026-orion/lima" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-pe"></span>
+                      <span class="flag-tooltip"><strong>Lima, Peru</strong><br><span class="text-res mono">RES 51.8</span> &bull; <span class="text-enl mono">ENL 48.2</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="stat-list">
+                  <div class="stat-row"><span class="stat-key">Shards</span><span class="stat-val">828</span></div>
+                  <div class="stat-row"><span class="stat-key">Links</span><span class="stat-val">1,450</span></div>
+                  <div class="stat-row"><span class="stat-key">Jumps</span><span class="stat-val">1,541</span></div>
+                  <div class="stat-row"><span class="stat-key">Portals</span><span class="stat-val">1,324</span></div>
+                  <div class="stat-row"><span class="stat-key">Total Dist</span><span class="stat-val">462km</span></div>
+                  <div class="stat-row"><span class="stat-key">Avg Dist</span><span class="stat-val">300 m/j</span></div>
+                </div>
+              </div>
             </div>
-            <div>
-              <div class="pt-1.5 text-[11px] space-y-0.5">
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Shards</span>
-        <strong class="font-mono">828</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Links</span>
-        <strong class="font-mono">1,919</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Jumps</span>
-        <strong class="font-mono">2,108</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Portals</span>
-        <strong class="font-mono">1,314</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Total Dist</span>
-        <strong class="font-mono">462km</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Avg Dist</span>
-        <strong class="font-mono">219 m/j</strong>
-      </div></div>
+          </article>
+
+          <!-- Apollo -->
+          <article class="season-card season-apollo">
+            <div class="season-banner">
+              <div class="season-identity">
+                <a href="https://ingress.com/news/2026-apollo" target="_blank" rel="noopener noreferrer" class="badge-link" title="View Season Overview">
+                  <img src="https://ingress.plus/api/files/i37o5ykupb5voix/va12fhe9y6mm4cy/apollo_gold_ygkz4mgn14.png?thumb=128x128" alt="Apollo Medal" crossorigin="anonymous" loading="lazy" />
+                </a>
+                <div class="season-title-wrap">
+                  <h3 class="season-title">
+                    <a href="https://ingress.com/news/2026-apollo" target="_blank" rel="noopener noreferrer" class="intel-link" title="View Season Overview">Apollo</a>
+                  </h3>
+                  <span class="season-quarter">Q3</span>
+                </div>
+              </div>
+              <div class="season-scores">
+                <div class="text-res">RES 280.7</div>
+                <div class="text-enl">ENL 319.3</div>
+              </div>
             </div>
-          </div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-[var(--card)] border border-pink-500/25 flex flex-col space-y-2.5 shadow-sm">
-          
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <a href="https://ingress.com/news/2026-cygnus" target="_blank" rel="noopener noreferrer" class="badge-link" title="View Season Overview">
-          <img src="https://ingress.plus/api/files/i37o5ykupb5voix/fpscpx321ciimjx/cygnus_gold_0ge0huks85.png?thumb=128x128" alt="Cygnus Medal" crossorigin="anonymous" class="w-11 h-11 rounded-lg object-contain bg-black/20 p-0.5 border border-pink-500/30" loading="lazy" />
-        </a>
-        <div class="min-w-0">
-          <h3 class="text-base font-extrabold text-pink-400 leading-tight">
-            <a href="https://ingress.com/news/2026-cygnus" target="_blank" rel="noopener noreferrer" class="intel-link" title="View Season Overview">Cygnus</a>
-          </h3>
-          <span class="text-xs font-semibold text-[var(--muted-foreground)]">Q4</span>
-        </div>
-      </div>
-      <div class="text-right font-mono text-xs font-bold leading-snug flex-shrink-0">
-        <div class="text-res">RES 380</div>
-        <div class="text-enl">ENL 560</div>
-      </div>
-    </div>
-          
-          <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between flex-1">
-            <div class="space-y-1 sm:min-h-[3.25rem]">
-              <span class="text-xs font-bold text-pink-400 uppercase tracking-wide block text-center">Shard Storm</span>
-              <p class="text-[11px] leading-snug text-[var(--muted-foreground)]">3 shards per site &bull; 6 sets of 3 staggered jumps &bull; precise link lengths required</p>
+            <div class="season-body">
+              <div class="subevent-panel">
+                <div class="subevent-head">
+                  <span class="subevent-tag">Anomaly</span>
+                  <p class="subevent-desc">23 shards, 4 jumps, 6 targets / 30m wave &bull; 100 season pts split by best paired waves</p>
+                </div>
+                <div class="flag-stage">
+                  <div class="flag-grid-3">
+                    <a href="../../#/2026-apollo/helsinki" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-fi"></span>
+                      <span class="flag-tooltip"><strong>Helsinki, Finland</strong><br><span class="text-res mono">RES 82.1</span> &bull; <span class="text-enl mono">ENL 17.9</span></span>
+                    </a>
+                    <a href="../../#/2026-apollo/bogota" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-co"></span>
+                      <span class="flag-tooltip"><strong>Bogotá, Colombia</strong><br><span class="text-res mono">RES 42.6</span> &bull; <span class="text-enl mono">ENL 57.4</span></span>
+                    </a>
+                    <a href="../../#/2026-apollo/seoul" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-kr"></span>
+                      <span class="flag-tooltip"><strong>Seoul, South Korea</strong><br><span class="text-res mono">RES 35.1</span> &bull; <span class="text-enl mono">ENL 64.9</span></span>
+                    </a>
+                    <a href="../../#/2026-apollo/paris" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-fr"></span>
+                      <span class="flag-tooltip"><strong>Paris, France</strong><br><span class="text-res mono">RES 48.9</span> &bull; <span class="text-enl mono">ENL 51.1</span></span>
+                    </a>
+                    <a href="../../#/2026-apollo/singapore" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-sg"></span>
+                      <span class="flag-tooltip"><strong>Singapore</strong><br><span class="text-res mono">RES 63.4</span> &bull; <span class="text-enl mono">ENL 36.6</span></span>
+                    </a>
+                    <a href="../../#/2026-apollo/denver-co" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-us"></span>
+                      <span class="flag-tooltip"><strong>Denver, CO, USA</strong><br><span class="text-res mono">RES 8.6</span> &bull; <span class="text-enl mono">ENL 91.4</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="stat-list">
+                  <div class="stat-row"><span class="stat-key">Shards</span><span class="stat-val">828</span></div>
+                  <div class="stat-row"><span class="stat-key">Links</span><span class="stat-val">1,919</span></div>
+                  <div class="stat-row"><span class="stat-key">Jumps</span><span class="stat-val">2,108</span></div>
+                  <div class="stat-row"><span class="stat-key">Portals</span><span class="stat-val">1,314</span></div>
+                  <div class="stat-row"><span class="stat-key">Total Dist</span><span class="stat-val">462km</span></div>
+                  <div class="stat-row"><span class="stat-key">Avg Dist</span><span class="stat-val">219 m/j</span></div>
+                </div>
+              </div>
             </div>
-            <div class="my-auto py-1.5">
-              <div class="grid grid-cols-6 flag-grid-edge-right gap-1.5 w-fit mx-auto justify-items-center">
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/suzhou" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-cn"></span>
-      <span class="flag-tooltip"><strong class="text-white">Suzhou, China</strong><br><span class="text-res font-mono font-bold">RES 0</span> &bull; <span class="text-enl font-mono font-bold">ENL 45</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/colombo" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-lk"></span>
-      <span class="flag-tooltip"><strong class="text-white">Colombo, Sri Lanka</strong><br><span class="text-res font-mono font-bold">RES 10</span> &bull; <span class="text-enl font-mono font-bold">ENL 25</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/sofia" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-bg"></span>
-      <span class="flag-tooltip"><strong class="text-white">Sofia, Bulgaria</strong><br><span class="text-res font-mono font-bold">RES 5</span> &bull; <span class="text-enl font-mono font-bold">ENL 70</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/magdeburg" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-de"></span>
-      <span class="flag-tooltip"><strong class="text-white">Magdeburg, Germany</strong><br><span class="text-res font-mono font-bold">RES 50</span> &bull; <span class="text-enl font-mono font-bold">ENL 0</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/toronto" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-ca"></span>
-      <span class="flag-tooltip"><strong class="text-white">Toronto, Canada</strong><br><span class="text-res font-mono font-bold">RES 0</span> &bull; <span class="text-enl font-mono font-bold">ENL 35</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/las-vegas" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-us"></span>
-      <span class="flag-tooltip"><strong class="text-white">Las Vegas, NV, USA</strong><br><span class="text-res font-mono font-bold">RES 5</span> &bull; <span class="text-enl font-mono font-bold">ENL 60</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/kochi" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-jp"></span>
-      <span class="flag-tooltip"><strong class="text-white">Kōchi, Japan</strong><br><span class="text-res font-mono font-bold">RES 30</span> &bull; <span class="text-enl font-mono font-bold">ENL 10</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/gurugram" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-in"></span>
-      <span class="flag-tooltip"><strong class="text-white">Gurugram, India</strong><br><span class="text-res font-mono font-bold">RES 0</span> &bull; <span class="text-enl font-mono font-bold">ENL 90</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/warsaw" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-pl"></span>
-      <span class="flag-tooltip"><strong class="text-white">Warsaw, Poland</strong><br><span class="text-res font-mono font-bold">RES 50</span> &bull; <span class="text-enl font-mono font-bold">ENL 10</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/norwich" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-gb"></span>
-      <span class="flag-tooltip"><strong class="text-white">Norwich, UK</strong><br><span class="text-res font-mono font-bold">RES 60</span> &bull; <span class="text-enl font-mono font-bold">ENL 10</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/asuncion" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-py"></span>
-      <span class="flag-tooltip"><strong class="text-white">Asunción, Paraguay</strong><br><span class="text-res font-mono font-bold">RES 5</span> &bull; <span class="text-enl font-mono font-bold">ENL 35</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/nashville" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-us"></span>
-      <span class="flag-tooltip"><strong class="text-white">Nashville, TN, USA</strong><br><span class="text-res font-mono font-bold">RES 0</span> &bull; <span class="text-enl font-mono font-bold">ENL 105</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/perth" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-au"></span>
-      <span class="flag-tooltip"><strong class="text-white">Perth, Australia</strong><br><span class="text-res font-mono font-bold">RES 30</span> &bull; <span class="text-enl font-mono font-bold">ENL 20</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/putrajaya" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-my"></span>
-      <span class="flag-tooltip"><strong class="text-white">Putrajaya, Malaysia</strong><br><span class="text-res font-mono font-bold">RES 10</span> &bull; <span class="text-enl font-mono font-bold">ENL 20</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/innsbruck" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-at"></span>
-      <span class="flag-tooltip"><strong class="text-white">Innsbruck, Austria</strong><br><span class="text-res font-mono font-bold">RES 10</span> &bull; <span class="text-enl font-mono font-bold">ENL 20</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/malaga" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-es"></span>
-      <span class="flag-tooltip"><strong class="text-white">Málaga, Spain</strong><br><span class="text-res font-mono font-bold">RES 35</span> &bull; <span class="text-enl font-mono font-bold">ENL 0</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/concepcion" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-cl"></span>
-      <span class="flag-tooltip"><strong class="text-white">Concepción, Chile</strong><br><span class="text-res font-mono font-bold">RES 20</span> &bull; <span class="text-enl font-mono font-bold">ENL 5</span></span>
-    </a>
-    <a href="https://ingress-shards.github.io/#/2026-cygnus/vancouver" target="_blank" rel="noopener noreferrer" class="flag-link">
-      <span class="fi fi-ca"></span>
-      <span class="flag-tooltip"><strong class="text-white">Vancouver, Canada</strong><br><span class="text-res font-mono font-bold">RES 60</span> &bull; <span class="text-enl font-mono font-bold">ENL 0</span></span>
-    </a></div>
+          </article>
+
+          <!-- Cygnus -->
+          <article class="season-card season-cygnus">
+            <div class="season-banner">
+              <div class="season-identity">
+                <a href="https://ingress.com/news/2026-cygnus" target="_blank" rel="noopener noreferrer" class="badge-link" title="View Season Overview">
+                  <img src="https://ingress.plus/api/files/i37o5ykupb5voix/fpscpx321ciimjx/cygnus_gold_0ge0huks85.png?thumb=128x128" alt="Cygnus Medal" crossorigin="anonymous" loading="lazy" />
+                </a>
+                <div class="season-title-wrap">
+                  <h3 class="season-title">
+                    <a href="https://ingress.com/news/2026-cygnus" target="_blank" rel="noopener noreferrer" class="intel-link" title="View Season Overview">Cygnus</a>
+                  </h3>
+                  <span class="season-quarter">Q4</span>
+                </div>
+              </div>
+              <div class="season-scores">
+                <div class="text-res">RES 380</div>
+                <div class="text-enl">ENL 560</div>
+              </div>
             </div>
-            <div>
-              <div class="pt-1.5 text-[11px] space-y-0.5">
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Shards</span>
-        <strong class="font-mono">54</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Links</span>
-        <strong class="font-mono">133</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Jumps</span>
-        <strong class="font-mono">161</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Portals</span>
-        <strong class="font-mono">199</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded bg-white/[0.04]">
-        <span class="text-zinc-200">Total Dist</span>
-        <strong class="font-mono">796km</strong>
-      </div>
-      <div class="flex justify-between items-baseline px-1.5 py-0.5 rounded">
-        <span class="text-zinc-200">Avg Dist</span>
-        <strong class="font-mono">4,942 m/j</strong>
-      </div></div>
+            <div class="season-body">
+              <div class="subevent-panel">
+                <div class="subevent-head">
+                  <span class="subevent-tag">Shard Storm</span>
+                  <p class="subevent-desc">3 shards per site &bull; 6 sets of 3 staggered jumps &bull; precise link lengths required</p>
+                </div>
+                <div class="flag-stage">
+                  <div class="flag-grid-6 flag-grid-edge-right">
+                    <a href="../../#/2026-cygnus/suzhou" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-cn"></span>
+                      <span class="flag-tooltip"><strong>Suzhou, China</strong><br><span class="text-res mono">RES 0</span> &bull; <span class="text-enl mono">ENL 45</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/colombo" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-lk"></span>
+                      <span class="flag-tooltip"><strong>Colombo, Sri Lanka</strong><br><span class="text-res mono">RES 10</span> &bull; <span class="text-enl mono">ENL 25</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/sofia" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-bg"></span>
+                      <span class="flag-tooltip"><strong>Sofia, Bulgaria</strong><br><span class="text-res mono">RES 5</span> &bull; <span class="text-enl mono">ENL 70</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/magdeburg" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-de"></span>
+                      <span class="flag-tooltip"><strong>Magdeburg, Germany</strong><br><span class="text-res mono">RES 50</span> &bull; <span class="text-enl mono">ENL 0</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/toronto" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-ca"></span>
+                      <span class="flag-tooltip"><strong>Toronto, Canada</strong><br><span class="text-res mono">RES 0</span> &bull; <span class="text-enl mono">ENL 35</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/las-vegas" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-us"></span>
+                      <span class="flag-tooltip"><strong>Las Vegas, NV, USA</strong><br><span class="text-res mono">RES 5</span> &bull; <span class="text-enl mono">ENL 60</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/kochi" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-jp"></span>
+                      <span class="flag-tooltip"><strong>Kōchi, Japan</strong><br><span class="text-res mono">RES 30</span> &bull; <span class="text-enl mono">ENL 10</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/gurugram" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-in"></span>
+                      <span class="flag-tooltip"><strong>Gurugram, India</strong><br><span class="text-res mono">RES 0</span> &bull; <span class="text-enl mono">ENL 90</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/warsaw" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-pl"></span>
+                      <span class="flag-tooltip"><strong>Warsaw, Poland</strong><br><span class="text-res mono">RES 50</span> &bull; <span class="text-enl mono">ENL 10</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/norwich" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-gb"></span>
+                      <span class="flag-tooltip"><strong>Norwich, UK</strong><br><span class="text-res mono">RES 60</span> &bull; <span class="text-enl mono">ENL 10</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/asuncion" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-py"></span>
+                      <span class="flag-tooltip"><strong>Asunción, Paraguay</strong><br><span class="text-res mono">RES 5</span> &bull; <span class="text-enl mono">ENL 35</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/nashville" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-us"></span>
+                      <span class="flag-tooltip"><strong>Nashville, TN, USA</strong><br><span class="text-res mono">RES 0</span> &bull; <span class="text-enl mono">ENL 105</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/perth" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-au"></span>
+                      <span class="flag-tooltip"><strong>Perth, Australia</strong><br><span class="text-res mono">RES 30</span> &bull; <span class="text-enl mono">ENL 20</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/putrajaya" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-my"></span>
+                      <span class="flag-tooltip"><strong>Putrajaya, Malaysia</strong><br><span class="text-res mono">RES 10</span> &bull; <span class="text-enl mono">ENL 20</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/innsbruck" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-at"></span>
+                      <span class="flag-tooltip"><strong>Innsbruck, Austria</strong><br><span class="text-res mono">RES 10</span> &bull; <span class="text-enl mono">ENL 20</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/malaga" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-es"></span>
+                      <span class="flag-tooltip"><strong>Málaga, Spain</strong><br><span class="text-res mono">RES 35</span> &bull; <span class="text-enl mono">ENL 0</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/concepcion" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-cl"></span>
+                      <span class="flag-tooltip"><strong>Concepción, Chile</strong><br><span class="text-res mono">RES 20</span> &bull; <span class="text-enl mono">ENL 5</span></span>
+                    </a>
+                    <a href="../../#/2026-cygnus/vancouver" target="_blank" rel="noopener noreferrer" class="flag-link">
+                      <span class="fi fi-ca"></span>
+                      <span class="flag-tooltip"><strong>Vancouver, Canada</strong><br><span class="text-res mono">RES 60</span> &bull; <span class="text-enl mono">ENL 0</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="stat-list">
+                  <div class="stat-row"><span class="stat-key">Shards</span><span class="stat-val">54</span></div>
+                  <div class="stat-row"><span class="stat-key">Links</span><span class="stat-val">133</span></div>
+                  <div class="stat-row"><span class="stat-key">Jumps</span><span class="stat-val">161</span></div>
+                  <div class="stat-row"><span class="stat-key">Portals</span><span class="stat-val">199</span></div>
+                  <div class="stat-row"><span class="stat-key">Total Dist</span><span class="stat-val">796km</span></div>
+                  <div class="stat-row"><span class="stat-key">Avg Dist</span><span class="stat-val">4,942 m/j</span></div>
+                </div>
+              </div>
             </div>
-          </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Fastest Snipes & Ancient Corridors -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="bg-[var(--card)] rounded-xl border border-amber-500/25 p-4 space-y-3 shadow-sm">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold flex items-center gap-2 text-amber-400 shrink-0 whitespace-nowrap"><span>⚡</span> Fastest Link Snipes</h3>
-          <span class="text-xs text-[var(--muted-foreground)] text-right">Shortest elapsed link &rarr; jump</span>
-        </div>
-        <div class="space-y-2">
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-start gap-3">
-              <div class="space-y-1.5 min-w-0 flex-1">
-                <div class="font-bold font-mono text-sm text-res">#1 &bull; 1.134s</div>
-                
-      <div class="space-y-0.5">
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">From:</span> <a href="https://intel.ingress.com/?pll=34.243318,132.560350" target="_blank" rel="noopener noreferrer" class="intel-link" title="亀山橋 — Click to open in Intel Map">亀山橋</a></div>
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">To:</span> <a href="https://intel.ingress.com/?pll=34.244196,132.560329" target="_blank" rel="noopener noreferrer" class="intel-link" title="ガストピア呉の神社 — Click to open in Intel Map">ガストピア呉の神社</a></div>
-      </div>
-              </div>
-              <div class="text-right flex-shrink-0 space-y-0.5">
-                <div class="font-bold text-white text-sm leading-tight">Kure City, Japan</div>
-                <div class="text-[11px] text-[var(--muted-foreground)]">Shard 56</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Linked: May 30 &bull; 16:45:11.008</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Jumped: May 30 &bull; 16:45:12.142</div>
-              </div>
-            </div>
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-start gap-3">
-              <div class="space-y-1.5 min-w-0 flex-1">
-                <div class="font-bold font-mono text-sm text-enl">#2 &bull; 1.284s</div>
-                
-      <div class="space-y-0.5">
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">From:</span> <a href="https://intel.ingress.com/?pll=-34.590900,-58.422393" target="_blank" rel="noopener noreferrer" class="intel-link" title="Murales Varios — Click to open in Intel Map">Murales Varios</a></div>
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">To:</span> <a href="https://intel.ingress.com/?pll=-34.591778,-58.419509" target="_blank" rel="noopener noreferrer" class="intel-link" title="Calesita — Click to open in Intel Map">Calesita</a></div>
-      </div>
-              </div>
-              <div class="text-right flex-shrink-0 space-y-0.5">
-                <div class="font-bold text-white text-sm leading-tight">Buenos Aires, Argentina</div>
-                <div class="text-[11px] text-[var(--muted-foreground)]">Shard 19</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Linked: Mar 21 &bull; 14:50:01.526</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Jumped: Mar 21 &bull; 14:50:02.810</div>
-              </div>
-            </div>
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-start gap-3">
-              <div class="space-y-1.5 min-w-0 flex-1">
-                <div class="font-bold font-mono text-sm text-res">#3 &bull; 1.409s</div>
-                
-      <div class="space-y-0.5">
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">From:</span> <a href="https://intel.ingress.com/?pll=35.224526,-80.843718" target="_blank" rel="noopener noreferrer" class="intel-link" title="Four Seasons — Click to open in Intel Map">Four Seasons</a></div>
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">To:</span> <a href="https://intel.ingress.com/?pll=35.224665,-80.843863" target="_blank" rel="noopener noreferrer" class="intel-link" title="Fountain at Charlotte Plaza — Click to open in Intel Map">Fountain at Charlotte Plaza</a></div>
-      </div>
-              </div>
-              <div class="text-right flex-shrink-0 space-y-0.5">
-                <div class="font-bold text-white text-sm leading-tight">Charlotte, NC, USA</div>
-                <div class="text-[11px] text-[var(--muted-foreground)]">Shard 47</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Linked: Feb 28 &bull; 16:00:04.019</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Jumped: Feb 28 &bull; 16:00:05.428</div>
-              </div>
-            </div></div>
+    <!-- Highlights: Fastest Snipes, Ancient Corridors, Near Misses -->
+    <section id="highlights" class="section">
+      <div class="section-header">
+        <h2>Highlights</h2>
+        <p>Split-second snipes, multi-year standing corridors, and razor-thin misses on distance targets.</p>
       </div>
 
-      <div class="bg-[var(--card)] rounded-xl border border-purple-500/25 p-4 space-y-3 shadow-sm">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold flex items-center gap-2 text-purple-400 shrink-0 whitespace-nowrap"><span>🏛️</span> Ancient Corridors</h3>
-          <span class="text-xs text-[var(--muted-foreground)] text-right">Longest standing pre-existing links</span>
-        </div>
-        <div class="space-y-2">
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-start gap-3">
-              <div class="space-y-1.5 min-w-0 flex-1">
-                <div class="font-bold font-mono text-sm text-res">#1 &bull; 4y 2m 17d 2h 11m 19s</div>
-                
-      <div class="space-y-0.5">
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">From:</span> <a href="https://intel.ingress.com/?pll=34.166574,132.576511" target="_blank" rel="noopener noreferrer" class="intel-link" title="日向殉忠碑 — Click to open in Intel Map">日向殉忠碑</a></div>
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">To:</span> <a href="https://intel.ingress.com/?pll=34.195055,132.855629" target="_blank" rel="noopener noreferrer" class="intel-link" title="中ノ島灯台 — Click to open in Intel Map">中ノ島灯台</a></div>
-      </div>
-              </div>
-              <div class="text-right flex-shrink-0 space-y-0.5">
-                <div class="font-bold text-white text-sm leading-tight">Kure City, Japan</div>
-                <div class="text-[11px] text-[var(--muted-foreground)]">Shard 5</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Linked: Mar 13, 2022 &bull; 12:03:44</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Jumped: May 30, 2026 &bull; 14:15:03</div>
-              </div>
+      <div class="stack-gap">
+        <div class="bento-2">
+          <!-- Fastest Link Snipes -->
+          <div class="bento-card">
+            <div class="bento-card-head">
+              <h3 class="bento-title">
+                <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Fastest Link Snipes
+              </h3>
+              <span class="bento-subtitle">Shortest elapsed link &rarr; jump</span>
             </div>
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-start gap-3">
-              <div class="space-y-1.5 min-w-0 flex-1">
-                <div class="font-bold font-mono text-sm text-res">#2 &bull; 3y 9m 23d 6h 59m 51s</div>
-                
-      <div class="space-y-0.5">
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">From:</span> <a href="https://intel.ingress.com/?pll=34.166574,132.576511" target="_blank" rel="noopener noreferrer" class="intel-link" title="日向殉忠碑 — Click to open in Intel Map">日向殉忠碑</a></div>
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">To:</span> <a href="https://intel.ingress.com/?pll=34.290988,132.817766" target="_blank" rel="noopener noreferrer" class="intel-link" title="光海神社の海岸鳥居 — Click to open in Intel Map">光海神社の海岸鳥居</a></div>
-      </div>
+            <div class="record-stack">
+              <div class="record-item">
+                <div class="record-main">
+                  <div class="record-metric text-res">#1 &bull; 1.134s</div>
+                  <div class="record-portals">
+                    <div class="record-portal-line"><span class="record-portal-label">From</span><a href="https://intel.ingress.com/?pll=34.243318,132.560350" target="_blank" rel="noopener noreferrer" class="intel-link" title="亀山橋 — Click to open in Intel Map">亀山橋</a></div>
+                    <div class="record-portal-line"><span class="record-portal-label">To</span><a href="https://intel.ingress.com/?pll=34.244196,132.560329" target="_blank" rel="noopener noreferrer" class="intel-link" title="ガストピア呉の神社 — Click to open in Intel Map">ガストピア呉の神社</a></div>
+                  </div>
+                </div>
+                <div class="record-meta">
+                  <div class="record-city">Kure City, Japan</div>
+                  <div class="record-detail">Shard 56</div>
+                  <div class="record-time">Linked: May 30 &bull; 16:45:11.008</div>
+                  <div class="record-time">Jumped: May 30 &bull; 16:45:12.142</div>
+                </div>
               </div>
-              <div class="text-right flex-shrink-0 space-y-0.5">
-                <div class="font-bold text-white text-sm leading-tight">Kure City, Japan</div>
-                <div class="text-[11px] text-[var(--muted-foreground)]">Shard 26</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Linked: Aug 07, 2022 &bull; 07:55:10</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Jumped: May 30, 2026 &bull; 14:55:02</div>
-              </div>
-            </div>
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-start gap-3">
-              <div class="space-y-1.5 min-w-0 flex-1">
-                <div class="font-bold font-mono text-sm text-res">#3 &bull; 2y 6m 26d 4h 45m 26s</div>
-                
-      <div class="space-y-0.5">
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">From:</span> <a href="https://intel.ingress.com/?pll=34.189992,132.905910" target="_blank" rel="noopener noreferrer" class="intel-link" title="レンガ製の煙突 — Click to open in Intel Map">レンガ製の煙突</a></div>
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">To:</span> <a href="https://intel.ingress.com/?pll=33.994488,132.566483" target="_blank" rel="noopener noreferrer" class="intel-link" title="風切鼻の灯台 — Click to open in Intel Map">風切鼻の灯台</a></div>
-      </div>
-              </div>
-              <div class="text-right flex-shrink-0 space-y-0.5">
-                <div class="font-bold text-white text-sm leading-tight">Kure City, Japan</div>
-                <div class="text-[11px] text-[var(--muted-foreground)]">Shard 5</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Linked: Nov 04, 2023 &bull; 09:39:37</div>
-                <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Jumped: May 30, 2026 &bull; 14:25:03</div>
-              </div>
-            </div></div>
-      </div>
-    </section>
 
-    <!-- The "Near Misses" -->
-    <section class="bg-[var(--card)] rounded-xl border border-rose-500/25 p-4 space-y-3 shadow-sm">
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="text-sm font-bold flex items-center gap-2 text-rose-400 shrink-0 whitespace-nowrap"><span>💔</span> The "Near Misses"</h3>
-        <span class="text-xs text-[var(--muted-foreground)] text-right">Closest misses on link length targets</span>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-start gap-3">
-          <div class="space-y-1.5 min-w-0 flex-1">
-            <div class="font-bold font-mono text-sm text-enl">#1 &bull; 21.32m</div>
-            
-      <div class="space-y-0.5">
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">From:</span> <a href="https://intel.ingress.com/?pll=52.627465,1.288056" target="_blank" rel="noopener noreferrer" class="intel-link" title="Chapelfield Bandstand — Click to open in Intel Map">Chapelfield Bandstand</a></div>
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">To:</span> <a href="https://intel.ingress.com/?pll=52.582419,1.293286" target="_blank" rel="noopener noreferrer" class="intel-link" title="Caistor Church of St Edmund — Click to open in Intel Map">Caistor Church of St Edmund</a></div>
-      </div>
+              <div class="record-item">
+                <div class="record-main">
+                  <div class="record-metric text-enl">#2 &bull; 1.284s</div>
+                  <div class="record-portals">
+                    <div class="record-portal-line"><span class="record-portal-label">From</span><a href="https://intel.ingress.com/?pll=-34.590900,-58.422393" target="_blank" rel="noopener noreferrer" class="intel-link" title="Murales Varios — Click to open in Intel Map">Murales Varios</a></div>
+                    <div class="record-portal-line"><span class="record-portal-label">To</span><a href="https://intel.ingress.com/?pll=-34.591778,-58.419509" target="_blank" rel="noopener noreferrer" class="intel-link" title="Calesita — Click to open in Intel Map">Calesita</a></div>
+                  </div>
+                </div>
+                <div class="record-meta">
+                  <div class="record-city">Buenos Aires, Argentina</div>
+                  <div class="record-detail">Shard 19</div>
+                  <div class="record-time">Linked: Mar 21 &bull; 14:50:01.526</div>
+                  <div class="record-time">Jumped: Mar 21 &bull; 14:50:02.810</div>
+                </div>
+              </div>
+
+              <div class="record-item">
+                <div class="record-main">
+                  <div class="record-metric text-res">#3 &bull; 1.409s</div>
+                  <div class="record-portals">
+                    <div class="record-portal-line"><span class="record-portal-label">From</span><a href="https://intel.ingress.com/?pll=35.224526,-80.843718" target="_blank" rel="noopener noreferrer" class="intel-link" title="Four Seasons — Click to open in Intel Map">Four Seasons</a></div>
+                    <div class="record-portal-line"><span class="record-portal-label">To</span><a href="https://intel.ingress.com/?pll=35.224665,-80.843863" target="_blank" rel="noopener noreferrer" class="intel-link" title="Fountain at Charlotte Plaza — Click to open in Intel Map">Fountain at Charlotte Plaza</a></div>
+                  </div>
+                </div>
+                <div class="record-meta">
+                  <div class="record-city">Charlotte, NC, USA</div>
+                  <div class="record-detail">Shard 47</div>
+                  <div class="record-time">Linked: Feb 28 &bull; 16:00:04.019</div>
+                  <div class="record-time">Jumped: Feb 28 &bull; 16:00:05.428</div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="text-right flex-shrink-0 space-y-0.5">
-            <div class="font-bold text-white text-sm leading-tight">Norwich, UK</div>
-            <div class="text-[11px] text-[var(--muted-foreground)]">Shard 3</div>
-            <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Link Length: 5,021.32m</div>
-            <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Ceiling: 5,000m</div>
-            <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Oct 24 &bull; 14:49:01</div>
+
+          <!-- Ancient Corridors -->
+          <div class="bento-card">
+            <div class="bento-card-head">
+              <h3 class="bento-title">
+                <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Ancient Corridors
+              </h3>
+              <span class="bento-subtitle">Longest standing pre-existing links</span>
+            </div>
+            <div class="record-stack">
+              <div class="record-item">
+                <div class="record-main">
+                  <div class="record-metric text-res">#1 &bull; 4y 2m 17d 2h 11m 19s</div>
+                  <div class="record-portals">
+                    <div class="record-portal-line"><span class="record-portal-label">From</span><a href="https://intel.ingress.com/?pll=34.166574,132.576511" target="_blank" rel="noopener noreferrer" class="intel-link" title="日向殉忠碑 — Click to open in Intel Map">日向殉忠碑</a></div>
+                    <div class="record-portal-line"><span class="record-portal-label">To</span><a href="https://intel.ingress.com/?pll=34.195055,132.855629" target="_blank" rel="noopener noreferrer" class="intel-link" title="中ノ島灯台 — Click to open in Intel Map">中ノ島灯台</a></div>
+                  </div>
+                </div>
+                <div class="record-meta">
+                  <div class="record-city">Kure City, Japan</div>
+                  <div class="record-detail">Shard 5</div>
+                  <div class="record-time">Linked: Mar 13, 2022 &bull; 12:03:44</div>
+                  <div class="record-time">Jumped: May 30, 2026 &bull; 14:15:03</div>
+                </div>
+              </div>
+
+              <div class="record-item">
+                <div class="record-main">
+                  <div class="record-metric text-res">#2 &bull; 3y 9m 23d 6h 59m 51s</div>
+                  <div class="record-portals">
+                    <div class="record-portal-line"><span class="record-portal-label">From</span><a href="https://intel.ingress.com/?pll=34.166574,132.576511" target="_blank" rel="noopener noreferrer" class="intel-link" title="日向殉忠碑 — Click to open in Intel Map">日向殉忠碑</a></div>
+                    <div class="record-portal-line"><span class="record-portal-label">To</span><a href="https://intel.ingress.com/?pll=34.290988,132.817766" target="_blank" rel="noopener noreferrer" class="intel-link" title="光海神社の海岸鳥居 — Click to open in Intel Map">光海神社の海岸鳥居</a></div>
+                  </div>
+                </div>
+                <div class="record-meta">
+                  <div class="record-city">Kure City, Japan</div>
+                  <div class="record-detail">Shard 26</div>
+                  <div class="record-time">Linked: Aug 07, 2022 &bull; 07:55:10</div>
+                  <div class="record-time">Jumped: May 30, 2026 &bull; 14:55:02</div>
+                </div>
+              </div>
+
+              <div class="record-item">
+                <div class="record-main">
+                  <div class="record-metric text-res">#3 &bull; 2y 6m 26d 4h 45m 26s</div>
+                  <div class="record-portals">
+                    <div class="record-portal-line"><span class="record-portal-label">From</span><a href="https://intel.ingress.com/?pll=34.189992,132.905910" target="_blank" rel="noopener noreferrer" class="intel-link" title="レンガ製の煙突 — Click to open in Intel Map">レンガ製の煙突</a></div>
+                    <div class="record-portal-line"><span class="record-portal-label">To</span><a href="https://intel.ingress.com/?pll=33.994488,132.566483" target="_blank" rel="noopener noreferrer" class="intel-link" title="風切鼻の灯台 — Click to open in Intel Map">風切鼻の灯台</a></div>
+                  </div>
+                </div>
+                <div class="record-meta">
+                  <div class="record-city">Kure City, Japan</div>
+                  <div class="record-detail">Shard 5</div>
+                  <div class="record-time">Linked: Nov 04, 2023 &bull; 09:39:37</div>
+                  <div class="record-time">Jumped: May 30, 2026 &bull; 14:25:03</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-start gap-3">
-          <div class="space-y-1.5 min-w-0 flex-1">
-            <div class="font-bold font-mono text-sm text-enl">#2 &bull; 29.66m</div>
-            
-      <div class="space-y-0.5">
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">From:</span> <a href="https://intel.ingress.com/?pll=-25.282729,-57.635212" target="_blank" rel="noopener noreferrer" class="intel-link" title="Graffiti Libre Por Siempre — Click to open in Intel Map">Graffiti Libre Por Siempre</a></div>
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">To:</span> <a href="https://intel.ingress.com/?pll=-25.276430,-57.641891" target="_blank" rel="noopener noreferrer" class="intel-link" title="administración Nacional de navegación y puerto — Click to open in Intel Map">administración Nacional de navegación y puerto</a></div>
-      </div>
+
+        <!-- The "Near Misses" -->
+        <div class="bento-card">
+          <div class="bento-card-head">
+            <h3 class="bento-title">
+              <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              The &ldquo;Near Misses&rdquo;
+            </h3>
+            <span class="bento-subtitle">Closest misses on link length targets</span>
           </div>
-          <div class="text-right flex-shrink-0 space-y-0.5">
-            <div class="font-bold text-white text-sm leading-tight">Asunción, Paraguay</div>
-            <div class="text-[11px] text-[var(--muted-foreground)]">Shard 3</div>
-            <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Link Length: 970.34m</div>
-            <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Floor: 1,000m</div>
-            <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Oct 24 &bull; 14:49:01</div>
+          <div class="bento-3">
+            <div class="record-item">
+              <div class="record-main">
+                <div class="record-metric text-enl">#1 &bull; 21.32m</div>
+                <div class="record-portals">
+                  <div class="record-portal-line"><span class="record-portal-label">From</span><a href="https://intel.ingress.com/?pll=52.627465,1.288056" target="_blank" rel="noopener noreferrer" class="intel-link" title="Chapelfield Bandstand — Click to open in Intel Map">Chapelfield Bandstand</a></div>
+                  <div class="record-portal-line"><span class="record-portal-label">To</span><a href="https://intel.ingress.com/?pll=52.582419,1.293286" target="_blank" rel="noopener noreferrer" class="intel-link" title="Caistor Church of St Edmund — Click to open in Intel Map">Caistor Church of St Edmund</a></div>
+                </div>
+              </div>
+              <div class="record-meta">
+                <div class="record-city">Norwich, UK</div>
+                <div class="record-detail">Shard 3</div>
+                <div class="record-time">Length: 5,021.32m</div>
+                <div class="record-time">Ceiling: 5,000m</div>
+                <div class="record-time">Oct 24 &bull; 14:49:01</div>
+              </div>
+            </div>
+
+            <div class="record-item">
+              <div class="record-main">
+                <div class="record-metric text-enl">#2 &bull; 29.66m</div>
+                <div class="record-portals">
+                  <div class="record-portal-line"><span class="record-portal-label">From</span><a href="https://intel.ingress.com/?pll=-25.282729,-57.635212" target="_blank" rel="noopener noreferrer" class="intel-link" title="Graffiti Libre Por Siempre — Click to open in Intel Map">Graffiti Libre Por Siempre</a></div>
+                  <div class="record-portal-line"><span class="record-portal-label">To</span><a href="https://intel.ingress.com/?pll=-25.276430,-57.641891" target="_blank" rel="noopener noreferrer" class="intel-link" title="administración Nacional de navegación y puerto — Click to open in Intel Map">administración Nacional de navegación y puerto</a></div>
+                </div>
+              </div>
+              <div class="record-meta">
+                <div class="record-city">Asunción, Paraguay</div>
+                <div class="record-detail">Shard 3</div>
+                <div class="record-time">Length: 970.34m</div>
+                <div class="record-time">Floor: 1,000m</div>
+                <div class="record-time">Oct 24 &bull; 14:49:01</div>
+              </div>
+            </div>
+
+            <div class="record-item">
+              <div class="record-main">
+                <div class="record-metric text-enl">#3 &bull; 90.68m</div>
+                <div class="record-portals">
+                  <div class="record-portal-line"><span class="record-portal-label">From</span><a href="https://intel.ingress.com/?pll=52.582419,1.293286" target="_blank" rel="noopener noreferrer" class="intel-link" title="Caistor Church of St Edmund — Click to open in Intel Map">Caistor Church of St Edmund</a></div>
+                  <div class="record-portal-line"><span class="record-portal-label">To</span><a href="https://intel.ingress.com/?pll=52.628098,1.288243" target="_blank" rel="noopener noreferrer" class="intel-link" title="Saint Mary's Croft — Click to open in Intel Map">Saint Mary's Croft</a></div>
+                </div>
+              </div>
+              <div class="record-meta">
+                <div class="record-city">Norwich, UK</div>
+                <div class="record-detail">Shard 1</div>
+                <div class="record-time">Length: 5,090.68m</div>
+                <div class="record-time">Ceiling: 5,000m</div>
+                <div class="record-time">Oct 24 &bull; 15:45:01</div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-start gap-3">
-          <div class="space-y-1.5 min-w-0 flex-1">
-            <div class="font-bold font-mono text-sm text-enl">#3 &bull; 90.68m</div>
-            
-      <div class="space-y-0.5">
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">From:</span> <a href="https://intel.ingress.com/?pll=52.582419,1.293286" target="_blank" rel="noopener noreferrer" class="intel-link" title="Caistor Church of St Edmund — Click to open in Intel Map">Caistor Church of St Edmund</a></div>
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">To:</span> <a href="https://intel.ingress.com/?pll=52.628098,1.288243" target="_blank" rel="noopener noreferrer" class="intel-link" title="Saint Mary's Croft — Click to open in Intel Map">Saint Mary's Croft</a></div>
       </div>
-          </div>
-          <div class="text-right flex-shrink-0 space-y-0.5">
-            <div class="font-bold text-white text-sm leading-tight">Norwich, UK</div>
-            <div class="text-[11px] text-[var(--muted-foreground)]">Shard 1</div>
-            <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Link Length: 5,090.68m</div>
-            <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Ceiling: 5,000m</div>
-            <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Oct 24 &bull; 15:45:01</div>
-          </div>
-        </div></div>
     </section>
 
     <!-- Distance Extremes & Shard Magnet -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="bg-[var(--card)] p-4 rounded-xl border border-cyan-500/25 flex flex-col gap-3 shadow-sm">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold flex items-center gap-2 text-cyan-400 shrink-0 whitespace-nowrap"><span>📏</span> Jump Distance Extremes</h3>
-          <span class="text-xs text-[var(--muted-foreground)] text-right">
-            <span>1,913km Traveled in 2026</span> <span class="block sm:inline">(Avg 407m / jump)</span>
-          </span>
-        </div>
-        <div class="flex-1 flex flex-col gap-2">
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-start gap-3 flex-1">
-            <div class="space-y-1.5 min-w-0 flex-1">
-              <div class="font-bold font-mono text-sm text-res">Furthest &bull; 62.19km</div>
-              
-      <div class="space-y-0.5">
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">From:</span> <a href="https://intel.ingress.com/?pll=33.560886,133.534173" target="_blank" rel="noopener noreferrer" class="intel-link" title="藤並公園のオブジェ — Click to open in Intel Map">藤並公園のオブジェ</a></div>
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">To:</span> <a href="https://intel.ingress.com/?pll=33.346080,134.153136" target="_blank" rel="noopener noreferrer" class="intel-link" title="池山神社 — Click to open in Intel Map">池山神社</a></div>
-      </div>
-            </div>
-            <div class="text-right flex-shrink-0 space-y-0.5">
-              <div class="font-bold text-white text-sm leading-tight">Kōchi, Japan</div>
-              <div class="text-[11px] text-[var(--muted-foreground)]">Shard 3</div>
-              <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Oct 24 &bull; 15:19:01</div>
-            </div>
-          </div>
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-start gap-3 flex-1">
-            <div class="space-y-1.5 min-w-0 flex-1">
-              <div class="font-bold font-mono text-sm text-enl">Shortest &bull; 3.95m</div>
-              
-      <div class="space-y-0.5">
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">From:</span> <a href="https://intel.ingress.com/?pll=22.380506,114.196782" target="_blank" rel="noopener noreferrer" class="intel-link" title="Statute St. Benedict — Click to open in Intel Map">Statute St. Benedict</a></div>
-        <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">To:</span> <a href="https://intel.ingress.com/?pll=22.380527,114.196813" target="_blank" rel="noopener noreferrer" class="intel-link" title="Church of St. Benedict — Click to open in Intel Map">Church of St. Benedict</a></div>
-      </div>
-            </div>
-            <div class="text-right flex-shrink-0 space-y-0.5">
-              <div class="font-bold text-white text-sm leading-tight">Hong Kong</div>
-              <div class="text-[11px] text-[var(--muted-foreground)]">Shard 2</div>
-              <div class="font-mono text-[11px] text-[var(--muted-foreground)]">Mar 14 &bull; 16:50:03</div>
-            </div>
-          </div></div>
+    <section id="extremes" class="section">
+      <div class="section-header">
+        <h2>Extremes</h2>
+        <p>1,913km traveled across 2026 — averaging 407m per jump.</p>
       </div>
 
-      <div class="bg-[var(--card)] p-4 rounded-xl border border-fuchsia-500/25 flex flex-col gap-3 shadow-sm">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold flex items-center gap-2 text-fuchsia-400 shrink-0 whitespace-nowrap"><span>🧲</span> Shard Magnet</h3>
-          <span class="text-xs text-[var(--muted-foreground)] text-right">Most unique shards on a single portal</span>
-        </div>
-        <div class="flex-1 flex flex-col gap-2">
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-center gap-3 flex-1">
-            <div class="space-y-1.5 min-w-0 flex-1">
-              <div class="font-bold font-mono text-sm text-fuchsia-300">#1 &bull; 13 shards (25 moves)</div>
-              <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">Portal:</span> <a href="https://intel.ingress.com/?pll=1.336437,103.848443" target="_blank" rel="noopener noreferrer" class="intel-link" title="Exercise Corner Behind 85B — Click to open in Intel Map">Exercise Corner Behind 85B</a></div>
+      <div class="bento-2">
+        <div class="bento-card">
+          <div class="bento-card-head">
+            <h3 class="bento-title">
+              <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3"/><path d="M7 10V6"/><path d="M12 10V6"/><path d="M17 10V6"/><path d="M3 18h18"/><path d="M7 18v-4"/><path d="M17 18v-4"/></svg>
+              Jump Distance Extremes
+            </h3>
+            <span class="bento-subtitle">1,913km total &bull; Avg 407m / jump</span>
+          </div>
+          <div class="record-stack">
+            <div class="record-item">
+              <div class="record-main">
+                <div class="record-metric text-res">Furthest &bull; 62.19km</div>
+                <div class="record-portals">
+                  <div class="record-portal-line"><span class="record-portal-label">From</span><a href="https://intel.ingress.com/?pll=33.560886,133.534173" target="_blank" rel="noopener noreferrer" class="intel-link" title="藤並公園のオブジェ — Click to open in Intel Map">藤並公園のオブジェ</a></div>
+                  <div class="record-portal-line"><span class="record-portal-label">To</span><a href="https://intel.ingress.com/?pll=33.346080,134.153136" target="_blank" rel="noopener noreferrer" class="intel-link" title="池山神社 — Click to open in Intel Map">池山神社</a></div>
+                </div>
+              </div>
+              <div class="record-meta">
+                <div class="record-city">Kōchi, Japan</div>
+                <div class="record-detail">Shard 3</div>
+                <div class="record-time">Oct 24 &bull; 15:19:01</div>
+              </div>
             </div>
-            <div class="text-right flex-shrink-0 space-y-0.5">
-              <div class="font-bold text-white text-sm leading-tight">Singapore</div>
-              <div class="font-mono text-[11px] text-[var(--muted-foreground)]">12 departures</div>
-              <div class="font-mono text-[11px] text-[var(--muted-foreground)]">13 arrivals</div>
+
+            <div class="record-item">
+              <div class="record-main">
+                <div class="record-metric text-enl">Shortest &bull; 3.95m</div>
+                <div class="record-portals">
+                  <div class="record-portal-line"><span class="record-portal-label">From</span><a href="https://intel.ingress.com/?pll=22.380506,114.196782" target="_blank" rel="noopener noreferrer" class="intel-link" title="Statute St. Benedict — Click to open in Intel Map">Statute St. Benedict</a></div>
+                  <div class="record-portal-line"><span class="record-portal-label">To</span><a href="https://intel.ingress.com/?pll=22.380527,114.196813" target="_blank" rel="noopener noreferrer" class="intel-link" title="Church of St. Benedict — Click to open in Intel Map">Church of St. Benedict</a></div>
+                </div>
+              </div>
+              <div class="record-meta">
+                <div class="record-city">Hong Kong</div>
+                <div class="record-detail">Shard 2</div>
+                <div class="record-time">Mar 14 &bull; 16:50:03</div>
+              </div>
             </div>
           </div>
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs flex justify-between items-center gap-3 flex-1">
-            <div class="space-y-1.5 min-w-0 flex-1">
-              <div class="font-bold font-mono text-sm text-fuchsia-300">#2 &bull; 12 shards (22 moves)</div>
-              <div class="truncate pb-0.5"><span class="text-[var(--muted-foreground)]">Portal:</span> <a href="https://intel.ingress.com/?pll=37.522629,126.926403" target="_blank" rel="noopener noreferrer" class="intel-link" title="세상의 프레임 — Click to open in Intel Map">세상의 프레임</a></div>
+        </div>
+
+        <div class="bento-card">
+          <div class="bento-card-head">
+            <h3 class="bento-title">
+              <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15V5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v10a1 1 0 0 0 2 0V5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v10a6 6 0 0 1-12 0z"/></svg>
+              Shard Magnet
+            </h3>
+            <span class="bento-subtitle">Most unique shards on a single portal</span>
+          </div>
+          <div class="record-stack">
+            <div class="record-item">
+              <div class="record-main">
+                <div class="record-metric record-metric-neutral">#1 &bull; 13 shards (25 moves)</div>
+                <div class="record-portals">
+                  <div class="record-portal-line"><span class="record-portal-label">Portal</span><a href="https://intel.ingress.com/?pll=1.336437,103.848443" target="_blank" rel="noopener noreferrer" class="intel-link" title="Exercise Corner Behind 85B — Click to open in Intel Map">Exercise Corner Behind 85B</a></div>
+                </div>
+              </div>
+              <div class="record-meta">
+                <div class="record-city">Singapore</div>
+                <div class="record-time">12 departures</div>
+                <div class="record-time">13 arrivals</div>
+              </div>
             </div>
-            <div class="text-right flex-shrink-0 space-y-0.5">
-              <div class="font-bold text-white text-sm leading-tight">Seoul, South Korea</div>
-              <div class="font-mono text-[11px] text-[var(--muted-foreground)]">11 departures</div>
-              <div class="font-mono text-[11px] text-[var(--muted-foreground)]">11 arrivals</div>
+
+            <div class="record-item">
+              <div class="record-main">
+                <div class="record-metric record-metric-neutral">#2 &bull; 12 shards (22 moves)</div>
+                <div class="record-portals">
+                  <div class="record-portal-line"><span class="record-portal-label">Portal</span><a href="https://intel.ingress.com/?pll=37.522629,126.926403" target="_blank" rel="noopener noreferrer" class="intel-link" title="세상의 프레임 — Click to open in Intel Map">세상의 프레임</a></div>
+                </div>
+              </div>
+              <div class="record-meta">
+                <div class="record-city">Seoul, South Korea</div>
+                <div class="record-time">11 departures</div>
+                <div class="record-time">11 arrivals</div>
+              </div>
             </div>
-          </div></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <footer class="text-center text-[11px] text-[var(--muted-foreground)] pt-1 pb-2 space-y-1">
-      <div>
-        Data compiled by <a href="https://ingress-shards.github.io/" target="_blank" rel="noopener noreferrer" class="intel-link text-amber-400">Ingress Shards Map</a> and <a href="https://github.com/ingress-shards/iitc-plugin-site-observer" target="_blank" rel="noopener noreferrer" class="intel-link text-amber-400">IITC Site Observer plugin</a>
+    <!-- Minimalist Photon Footer -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <a href="../../" class="brand">
+            <img src="https://avatars.githubusercontent.com/u/255162759?s=200&v=4" alt="Ingress Shards" />
+            <span>Ingress Shards Map</span>
+          </a>
+          <div class="footer-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>2026 archive complete</span>
+          </div>
+          <div class="footer-notes">
+            <div>
+              Data compiled by <a href="../../" class="intel-link">Ingress Shards Map</a> and <a href="https://github.com/ingress-shards/iitc-plugin-site-observer" target="_blank" rel="noopener noreferrer" class="intel-link">IITC Site Observer plugin</a>.
+            </div>
+            <div>Figures may vary slightly from Niantic&rsquo;s official published results &bull; Timestamps in local time.</div>
+            <div>AI-assisted engineering (real data, zero vibes).</div>
+          </div>
+        </div>
+
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h4>Seasons</h4>
+            <ul>
+              <li><a href="../../#/2026-plusgamma">+gamma (q1)</a></li>
+              <li><a href="../../#/2026-orion">orion (q2)</a></li>
+              <li><a href="../../#/2026-apollo">apollo (q3)</a></li>
+              <li><a href="../../#/2026-cygnus">cygnus (q4)</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Resources</h4>
+            <ul>
+              <li><a href="../../">interactive map</a></li>
+              <li><a href="https://intel.ingress.com/intel" target="_blank" rel="noopener noreferrer">ingress intel</a></li>
+              <li><a href="https://github.com/g0ddag/ingress-shards-i18n" target="_blank" rel="noopener noreferrer">github</a></li>
+              <li><a href="https://github.com/ingress-shards/iitc-plugin-site-observer" target="_blank" rel="noopener noreferrer">site observer</a></li>
+            </ul>
+          </div>
+        </div>
       </div>
-      <div>Figures may vary slightly from Niantic's official published results &bull; Timestamps in local time</div>
-      <div>AI-assisted engineering (real data, zero vibes)</div>
     </footer>
-  </div>
+  </main>
+
   <script>
     (() => {
       let activeFlag = null;
