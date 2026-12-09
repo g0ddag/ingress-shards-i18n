@@ -1,6 +1,7 @@
 /* ============================================================
-   Ingress Shards Map — Dark Glassmorphism Design System
-   Matches CartoDB Dark Matter tiles + Ingress neon aesthetic.
+   Ingress Shards Map — Photon OLED Design System
+   High-contrast #000/#101010 surfaces with neutral hairlines,
+   paired with a clean #f5f5f7/#fff light counterpart.
    ============================================================ */
 
 :root {
@@ -13,58 +14,62 @@
     --color-tie: #AF00FF;
     --color-mac: #ff0028;
 
-    /* Dark glass design tokens */
-    --glass-bg: #0d1117;
-    --glass-bg-solid: #0d1117;
-    --glass-border: rgba(255, 204, 0, 0.18);
-    --glass-border-strong: rgba(255, 204, 0, 0.35);
-    --glass-blur: blur(14px) saturate(1.2);
-    --text-primary: #e8edf2;
-    --text-secondary: #9aa7b5;
-    --text-muted: #6b7885;
-    --surface-hover: rgba(255, 204, 0, 0.06);
-    --surface-input: #161b22;
-    --divider: rgba(255, 255, 255, 0.1);
-    --scrollbar-thumb: rgba(255, 204, 0, 0.24);
-    --radius-md: 10px;
-    --radius-sm: 6px;
-    --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 204, 0, 0.05);
-    --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace;
-    --page-bg: #0d1117;
+    /* Photon OLED dark surface tokens */
+    --glass-bg: rgba(16, 16, 16, 0.90);
+    --glass-bg-solid: #101010;
+    --glass-border: #262626;
+    --glass-border-strong: rgba(255, 255, 255, 0.30);
+    --glass-blur: blur(16px) saturate(1.15);
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.72);
+    --text-muted: rgba(255, 255, 255, 0.45);
+    --surface-hover: rgba(255, 255, 255, 0.06);
+    --surface-active: rgba(255, 255, 255, 0.11);
+    --surface-input: #080808;
+    --divider: rgba(255, 255, 255, 0.08);
+    --scrollbar-thumb: rgba(255, 255, 255, 0.22);
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-glass: 0 12px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --shadow-pill: 0 10px 28px rgba(0, 0, 0, 0.65), inset 0 0 6px 1px rgba(255, 255, 255, 0.16);
+    --focus-ring: rgba(255, 255, 255, 0.16);
+    --font-mono: 'IBM Plex Mono', 'SF Mono', Menlo, Consolas, monospace;
+    --page-bg: #000000;
     /* UI accent for links/hover/focus highlights — distinct from --color-signal,
        which is a game-data color (shard signal paths, marker pin state) and
-       must stay constant across themes. Neon yellow reads fine on the dark
-       glass background but is nearly illegible on light, hence the split. */
-    --color-accent: #ffd633;
-    --intel-link: #ffd633;
+       must stay constant across themes. */
+    --color-accent: #ffffff;
+    --intel-link: #ffffff;
 }
 
 /* ============================================================
-   Light theme — same faction colors, inverted glass/surface tokens.
-   Dark is the default (matches the site's original aesthetic and the
-   CartoDB Dark Matter base map); this is opted into via the theme
-   toggle, which stamps data-theme="light" on <html>.
+   Light theme — Photon light surface tokens (#f5f5f7 / #ffffff).
+   Dark is the default; opted into via the theme toggle, which
+   stamps data-theme="light" on <html>.
    ============================================================ */
 :root[data-theme="light"] {
     /* Faction geometry keeps its canonical map colour; text uses darker,
        lower-saturation variants for contrast and less glare on white UI. */
     --color-res: #0067b8;
     --color-enl: #087a2f;
-    --glass-bg: #ffffff;
+    --glass-bg: rgba(255, 255, 255, 0.92);
     --glass-bg-solid: #ffffff;
-    --glass-border: #cbd5e1;
-    --glass-border-strong: #94a3b8;
-    --text-primary: #1a1f27;
-    --text-secondary: #334155;
-    --text-muted: #526173;
-    --surface-hover: #f1f5f9;
-    --surface-input: #f8fafc;
-    --divider: #e2e8f0;
-    --scrollbar-thumb: #94a3b8;
-    --shadow-glass: 0 10px 28px rgba(15, 23, 42, 0.18), 0 1px 3px rgba(15, 23, 42, 0.12);
-    --page-bg: #f8fafc;
-    --color-accent: #9a5b00; /* dark amber — legible on a light background */
-    --intel-link: #9a5b00;
+    --glass-border: #e5e5e5;
+    --glass-border-strong: #a3a3a3;
+    --text-primary: #000000;
+    --text-secondary: rgba(0, 0, 0, 0.70);
+    --text-muted: rgba(0, 0, 0, 0.48);
+    --surface-hover: rgba(0, 0, 0, 0.045);
+    --surface-active: rgba(0, 0, 0, 0.08);
+    --surface-input: #f5f5f7;
+    --divider: rgba(0, 0, 0, 0.08);
+    --scrollbar-thumb: rgba(0, 0, 0, 0.22);
+    --shadow-glass: 0 10px 28px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06);
+    --shadow-pill: 0 10px 24px rgba(0, 0, 0, 0.10), inset 0 0 6px 1px rgba(0, 0, 0, 0.04);
+    --focus-ring: rgba(0, 0, 0, 0.12);
+    --page-bg: #f5f5f7;
+    --color-accent: #000000;
+    --intel-link: #000000;
 }
 
 html,
@@ -90,21 +95,26 @@ body {
 
 body {
     color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 /* ============================================================
-   Links — signal yellow, neon hover
+   Links — crisp Photon dotted underline
    ============================================================ */
 a {
     color: var(--color-accent);
-    text-decoration: none;
-    transition: color 0.15s ease;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--glass-border-strong);
+    text-underline-offset: 3px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 a:hover {
     color: var(--color-accent);
-    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
 }
 
 /* ============================================================
@@ -171,6 +181,7 @@ a:hover {
     color: var(--text-primary) !important;
     background: transparent !important;
     border-bottom: 1px solid var(--divider) !important;
+    text-decoration: none !important;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -215,7 +226,8 @@ a:hover {
     color: var(--color-accent);
 }
 
-.leaflet-control-layers-expanded input[type="checkbox"] {
+.leaflet-control-layers-expanded input[type="checkbox"],
+.leaflet-control-layers-expanded input[type="radio"] {
     accent-color: var(--color-accent);
 }
 
@@ -257,10 +269,12 @@ a:hover {
 
 .leaflet-control-attribution a {
     color: var(--text-secondary) !important;
+    text-decoration: none !important;
 }
 
 .leaflet-control-attribution a:hover {
     color: var(--color-accent) !important;
+    text-decoration: underline !important;
     opacity: 1;
 }
 
@@ -619,8 +633,8 @@ a:hover {
 }
 
 .site-search-input:focus {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.12);
+    border-color: var(--glass-border-strong);
+    box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 /* ============================================================
@@ -705,13 +719,13 @@ table.ingress-event-scores tr[data-site-id]:hover {
 }
 
 table.ingress-event-scores tr.highlight {
-    background-color: rgba(255, 204, 0, 0.08) !important;
-    box-shadow: inset 0 0 0 1px var(--color-accent);
+    background-color: var(--surface-active) !important;
+    box-shadow: inset 0 0 0 1px var(--glass-border-strong);
     transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out;
 }
 
 table.ingress-event-scores tr.highlight:hover {
-    background-color: rgba(255, 204, 0, 0.14) !important;
+    background-color: var(--surface-active) !important;
 }
 
 table.ingress-event-scores tfoot {
@@ -957,7 +971,7 @@ hr.tooltip-sub-divider {
 
 .animation-controls .MuiIconButton-root.is-active {
     color: var(--color-accent);
-    background: var(--surface-hover);
+    background: var(--surface-active);
 }
 
 .animation-speed-label {
@@ -993,14 +1007,14 @@ hr.tooltip-sub-divider {
     gap: 10px;
     width: max-content;
     max-width: calc(100vw - 180px);
-    padding: 7px 12px;
-    border: 1px solid var(--glass-border) !important;
-    border-radius: var(--radius-md) !important;
+    padding: 7px 16px;
+    border: 1.5px solid var(--glass-border-strong) !important;
+    border-radius: 999px !important;
     background: var(--glass-bg) !important;
-    box-shadow: var(--shadow-glass) !important;
+    box-shadow: var(--shadow-pill) !important;
     color: var(--text-primary) !important;
     text-align: center;
-    text-decoration: none;
+    text-decoration: none !important;
 }
 
 .season-score-heading {

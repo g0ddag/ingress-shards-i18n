@@ -2,37 +2,35 @@ import { createTheme, type Theme } from "@mui/material/styles";
 import type { ColorMode } from "./colorModeStore.js";
 
 // Palette values mirror the CSS custom properties in src/assets/main.css
-// (the "dark glass" design system already applied to the map's own Leaflet
-// controls/tooltips/popups, plus its light-theme counterpart) so the React
-// chrome and the map chrome read as one system rather than two competing
-// looks, in either color mode.
-const GLASS = {
+// (Photon-inspired OLED dark surfaces + crisp light counterpart) so the React
+// chrome and the map chrome read as one system in either color mode.
+const PHOTON_CHROME = {
     dark: {
-        bg: "#0d1117",
-        border: "rgba(255, 204, 0, 0.18)",
-        shadow: "0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 204, 0, 0.05)",
-        default: "#0d1117",
-        textPrimary: "#e8edf2",
-        textSecondary: "#9aa7b5",
+        bg: "rgba(16, 16, 16, 0.90)",
+        border: "#262626",
+        shadow: "0 12px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
+        default: "#000000",
+        textPrimary: "#ffffff",
+        textSecondary: "rgba(255, 255, 255, 0.72)",
     },
     light: {
-        bg: "#ffffff",
-        border: "#cbd5e1",
-        shadow: "0 10px 28px rgba(15, 23, 42, 0.18), 0 1px 3px rgba(15, 23, 42, 0.12)",
-        default: "#f8fafc",
-        textPrimary: "#1a1f27",
-        textSecondary: "#334155",
+        bg: "rgba(255, 255, 255, 0.92)",
+        border: "#e5e5e5",
+        shadow: "0 10px 28px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06)",
+        default: "#f5f5f7",
+        textPrimary: "#000000",
+        textSecondary: "rgba(0, 0, 0, 0.70)",
     },
 } as const;
 
 export function createAppTheme(mode: ColorMode): Theme {
-    const tokens = GLASS[mode];
+    const tokens = PHOTON_CHROME[mode];
 
     return createTheme({
         palette: {
             mode,
             primary: { main: "#0088FF" }, // RES blue
-            secondary: { main: "#FFCC00" }, // signal yellow
+            secondary: { main: mode === "dark" ? "#ffffff" : "#000000" },
             success: { main: "#03DC03" }, // ENL green
             error: { main: "#FF0028" }, // MAC red
             warning: { main: "#FF6600" }, // NEU orange
@@ -46,10 +44,10 @@ export function createAppTheme(mode: ColorMode): Theme {
             },
         },
         shape: {
-            borderRadius: 10,
+            borderRadius: 12,
         },
         typography: {
-            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif',
+            fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif',
             button: {
                 textTransform: "none",
             },
@@ -59,8 +57,8 @@ export function createAppTheme(mode: ColorMode): Theme {
                 styleOverrides: {
                     root: {
                         backgroundImage: "none",
-                        backdropFilter: "blur(14px) saturate(1.2)",
-                        WebkitBackdropFilter: "blur(14px) saturate(1.2)",
+                        backdropFilter: "blur(16px) saturate(1.15)",
+                        WebkitBackdropFilter: "blur(16px) saturate(1.15)",
                         border: `1px solid ${tokens.border}`,
                         boxShadow: tokens.shadow,
                     },
