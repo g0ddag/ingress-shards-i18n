@@ -119,7 +119,7 @@ function createImageryProvider(mode: "light" | "dark"): UrlTemplateImageryProvid
     return new UrlTemplateImageryProvider({
         url: `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${variant}/MapServer/tile/{z}/{y}/{x}`,
         maximumLevel: 16,
-        credit: "Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors",
+        credit: "Tiles © Esri: Esri, HERE, Garmin, © OpenStreetMap contributors",
     });
 }
 

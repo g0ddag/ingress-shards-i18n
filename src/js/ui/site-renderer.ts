@@ -506,7 +506,7 @@ function formatPortalTooltip(portal: any, portalHistory: Array<[any, any[]]>, ti
             else if (historyItem.reason === HISTORY_REASONS.DESPAWN) reasonToDisplay = t('site.reason.despawn');
             else reasonToDisplay = historyItem.reason;
 
-            const teamSuffix = teamToDisplay ? ` — <span style="color:${FACTION_COLORS[teamToDisplay]}">${teamToDisplay}</span>` : '';
+            const teamSuffix = teamToDisplay ? ` · <span style="color:${FACTION_COLORS[teamToDisplay]}">${teamToDisplay}</span>` : '';
             tooltipHtml += `${t('site.portal_history', {
                 reason: reasonToDisplay,
                 time: formatEpochToLocalTime(historyItem.moveTime, timeZone),

@@ -145,7 +145,7 @@ export function isWithin24Hours(targetTimeMs: number | string, referenceTimeMs: 
  * Creates a new Date object for a wave's start or end time, preserving the timezone of the original site event.
  * It correctly combines the date from the event's ISO string with a new time string.
  * @param siteDateIso - The original ISO 8601 date string for the site (e.g., "2025-11-15T14:00:00+01:00").
- * @param siteTimezone - The IANA timezone name for the site (e.g., "Europe/Amsterdam"). Unused directly — timezone is carried by the ISO string itself.
+ * @param siteTimezone - The IANA timezone name for the site (e.g., "Europe/Amsterdam"). Unused directly; timezone is carried by the ISO string itself.
  * @param timeStr - The time string for the wave (e.g., "14:02").
  * @returns A new Date object representing the precise start/end of the wave.
  */

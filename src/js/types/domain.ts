@@ -1,6 +1,6 @@
 // Shared domain shapes for the shard-jump dataset. Deliberately loose
 // (index signatures, `unknown`/`any` for deep raw-Ingress-JSON payloads)
-// rather than an exhaustive schema — see the TypeScript migration plan's
+// rather than an exhaustive schema; see the TypeScript migration plan's
 // "pragmatic typing" note.
 
 export type Faction = "RES" | "ENL" | "MAC" | "NEU" | string;

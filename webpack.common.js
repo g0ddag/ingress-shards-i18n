@@ -57,7 +57,7 @@ export default (env, { appVersion }) => {
         module: {
             rules: [
                 {
-                    // esbuild-loader strips types only (no type-checking) — `npm run typecheck`
+                    // esbuild-loader strips types only (no type-checking); `npm run typecheck`
                     // (tsc --noEmit) is the source of truth for correctness. Using esbuild here
                     // instead of ts-loader because ts-loader's compiler-API usage isn't yet
                     // compatible with TypeScript 7.

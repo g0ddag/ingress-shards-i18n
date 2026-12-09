@@ -16,7 +16,7 @@ export function SeasonScoreBannerReact(): React.JSX.Element | null {
             href={state.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${state.seriesName} ${t('score.current_score')} — ${t('score.official_results')}`}
+            aria-label={`${state.seriesName} ${t('score.current_score')} (${t('score.official_results')})`}
             title={t('score.official_results')}
         >
             <div className="season-score-heading">
@@ -29,7 +29,7 @@ export function SeasonScoreBannerReact(): React.JSX.Element | null {
                     <img src={resistanceLogoUrl} alt="" />
                     <strong>{state.displayScore.scores.RES.toFixed(1)}</strong>
                 </span>
-                <span className="season-score-separator" aria-hidden="true">—</span>
+                <span className="season-score-separator" aria-hidden="true">-</span>
                 <span className="season-score-faction faction-ENL" aria-label={t('faction.enlightened')}>
                     <strong>{state.displayScore.scores.ENL.toFixed(1)}</strong>
                     <img src={enlightenedLogoUrl} alt="" />

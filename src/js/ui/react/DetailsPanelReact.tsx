@@ -22,7 +22,7 @@ function setupGroupToggles(containerElement: HTMLElement): () => void {
         }
     };
 
-    // ponytail: event delegation on the content container — show/hide DOM, no re-render
+    // ponytail: event delegation on the content container (show/hide DOM, no re-render)
     const onInput = (e: Event) => {
         const target = e.target as HTMLElement;
         if (!target.classList || !target.classList.contains('site-search-input')) return;

@@ -1,11 +1,11 @@
 /* ============================================================
-   Ingress Shards Map — Photon OLED Design System
+   Ingress Shards Map: Photon OLED Design System
    High-contrast #000/#101010 surfaces with neutral hairlines,
    paired with a clean #f5f5f7/#fff light counterpart.
    ============================================================ */
 
 :root {
-    /* Faction colors — used by markers AND score table */
+    /* Faction colors: used by markers AND score table */
     --color-res: #0088ff;
     --color-enl: #03dc03;
     --color-neu: #ff6600;
@@ -35,7 +35,7 @@
     --focus-ring: rgba(255, 255, 255, 0.16);
     --font-mono: 'IBM Plex Mono', 'SF Mono', Menlo, Consolas, monospace;
     --page-bg: #000000;
-    /* UI accent for links/hover/focus highlights — distinct from --color-signal,
+    /* UI accent for links/hover/focus highlights, distinct from --color-signal,
        which is a game-data color (shard signal paths, marker pin state) and
        must stay constant across themes. */
     --color-accent: #ffffff;
@@ -43,7 +43,7 @@
 }
 
 /* ============================================================
-   Light theme — Photon light surface tokens (#f5f5f7 / #ffffff).
+   Light theme: Photon light surface tokens (#f5f5f7 / #ffffff).
    Dark is the default; opted into via the theme toggle, which
    stamps data-theme="light" on <html>.
    ============================================================ */
@@ -101,7 +101,7 @@ body {
 }
 
 /* ============================================================
-   Links — crisp Photon dotted underline
+   Links: crisp Photon dotted underline
    ============================================================ */
 a {
     color: var(--color-accent);
@@ -123,7 +123,7 @@ a:hover {
 /* !important below because Leaflet renders this toggle as an <a> tag, and
    `.leaflet-control-layers a { background: transparent !important; }`
    (further down) is a shorthand that otherwise resets background-image to
-   none — same for the generic .leaflet-bar a color rule and this icon's
+   none; same for the generic .leaflet-bar a color rule and this icon's
    filter needing to survive it. Selectors repeat `.leaflet-control-layers`
    alongside the ingress-* class (3 classes' worth of specificity) so they
    reliably outrank the generic .leaflet-control-layers .leaflet-control-layers-toggle
@@ -159,7 +159,7 @@ a:hover {
 }
 
 /* ============================================================
-   Leaflet controls override — dark glass
+   Leaflet controls override: dark glass
    (zoom bar, layers panel, attribution)
    ============================================================ */
 .leaflet-bar,
@@ -231,7 +231,7 @@ a:hover {
     accent-color: var(--color-accent);
 }
 
-/* Base map/overlay switcher (OSM/CartoDB/ESRI/Elevation) — the ingress-series-
+/* Base map/overlay switcher (OSM/CartoDB/ESRI/Elevation): the ingress-series-
    control and ingress-wave-control rules above override this with their own
    icons via higher selector specificity. Selector here is deliberately
    `.leaflet-control-layers .leaflet-control-layers-toggle` (not just the
@@ -254,7 +254,7 @@ a:hover {
     margin: 6px 0 !important;
 }
 
-/* Attribution — dim it */
+/* Attribution: dim it */
 .leaflet-control-attribution {
     background: var(--glass-bg) !important;
     -webkit-backdrop-filter: var(--glass-blur);
@@ -283,7 +283,7 @@ a:hover {
 }
 
 /* ============================================================
-   Details Panel (bottom-right) — dark glass card
+   Details Panel (bottom-right): dark glass card
    ============================================================ */
 .leaflet-details-panel {
     background: var(--glass-bg);
@@ -612,7 +612,7 @@ a:hover {
 }
 
 /* ============================================================
-   Search input — dark themed
+   Search input: dark themed
    ============================================================ */
 .site-search-input {
     width: 100%;
@@ -653,7 +653,7 @@ a:hover {
 }
 
 /* ============================================================
-   Score table — faction colors, mono numbers, hover
+   Score table: faction colors, mono numbers, hover
    ============================================================ */
 table.ingress-event-scores {
     border-collapse: collapse;
@@ -749,7 +749,7 @@ table.ingress-event-scores tfoot td {
 }
 
 /* ============================================================
-   Tooltips — dark glass with faction-colored accents
+   Tooltips: dark glass with faction-colored accents
    ============================================================ */
 .leaflet-tooltip {
     background: var(--glass-bg) !important;
@@ -796,7 +796,7 @@ hr.tooltip-sub-divider {
     border-color: var(--divider);
 }
 
-/* Tooltip arrow — match dark bg */
+/* Tooltip arrow: match dark bg */
 .leaflet-tooltip-top:before {
     border-top-color: var(--glass-bg-solid) !important;
 }
@@ -813,7 +813,7 @@ hr.tooltip-sub-divider {
     border-right-color: var(--glass-bg-solid) !important;
 }
 
-/* Popups (portal click) — match dark glass */
+/* Popups (portal click): match dark glass */
 .leaflet-popup-content-wrapper {
     background: var(--glass-bg) !important;
     -webkit-backdrop-filter: var(--glass-blur);
@@ -852,7 +852,7 @@ hr.tooltip-sub-divider {
 }
 
 /* ============================================================
-   Language switcher (top-right) — dark glass
+   Language switcher (top-right): dark glass
    ============================================================ */
 .leaflet-language-switcher {
     background: var(--glass-bg);
@@ -883,7 +883,7 @@ hr.tooltip-sub-divider {
 }
 
 /* ============================================================
-   React UI chrome mount point — the details panel, language
+   React UI chrome mount point: the details panel, language
    switcher and credits menu are React/MUI components layered on
    top of the Leaflet map; this replaces Leaflet's own control
    corner positioning (`.leaflet-top`/`.leaflet-bottom` etc.) for
@@ -1091,7 +1091,7 @@ hr.tooltip-sub-divider {
 }
 
 /* ============================================================
-   Responsive — mobile
+   Responsive: mobile
    ============================================================ */
 @media (max-width: 600px) {
     .react-ui-corner.top-right > .MuiPaper-root.animation-controls {
@@ -1191,7 +1191,7 @@ hr.tooltip-sub-divider {
 }
 
 /* ============================================================
-   Marker Radar Sweep Animation (unchanged — map canvas)
+   Marker Radar Sweep Animation (unchanged, map canvas)
    ============================================================ */
 @keyframes marker-radar-sweep {
     from {
@@ -1402,7 +1402,7 @@ hr.tooltip-sub-divider {
 }
 
 /* ============================================================
-   CesiumJS 3D view — hidden until toggled from the 2D map
+   CesiumJS 3D view: hidden until toggled from the 2D map
    ============================================================ */
 #map3d {
     position: fixed;

@@ -10,7 +10,7 @@ import { getColorMode, subscribeColorMode } from "../react/colorModeStore.js";
 import { t } from "../../i18n/index.js";
 import { is3DViewRequested, set3DViewRequested } from "./map-view-state.js";
 
-// leaflet-providers has no type declarations of its own — `.provider(...)` is
+// leaflet-providers has no type declarations of its own; `.provider(...)` is
 // a runtime augmentation of L.tileLayer.
 const tileLayerProvider = (L.tileLayer as unknown as { provider: (name: string) => L.TileLayer }).provider;
 const CONFIGURED_MIN_ZOOM = 2;
