@@ -133,11 +133,11 @@ The UI entry point is `src/js/index.tsx`. React components live in `src/js/ui/re
 
 ## Cloudflare Pages Deployment
 
-`https://shards.ingress.observer/` is the Cloudflare Pages project `ingress-shards-i18n`, connected to this repository: Cloudflare builds and deploys every push to `main` automatically.
+`https://shards.ingress.observer/` is the Cloudflare Pages project `ingress-shards-i18n`, connected to this repository: Cloudflare builds and deploys every push to `master` automatically.
 
 | Setting | Value |
 | --- | --- |
-| Production branch | `main` |
+| Production branch | `master` |
 | Build command | `python -m pip install --prefer-binary -r requirements.txt && npm run build` |
 | Build output directory | `dist` |
 | Root directory | `/` |
@@ -150,13 +150,13 @@ Optional build variables:
 
 Pages builds (`CF_PAGES`) emit root-relative asset URLs and show `branch@commit` (from `CF_PAGES_BRANCH` / `CF_PAGES_COMMIT_SHA`) as the version in the details panel (`APP_VERSION` overrides it). Other production builds keep the GitHub Pages project subpath (`PUBLIC_PATH` overrides it).
 
-The build runs the geocoder, processes and validates source data, computes statistics, and bundles the React/TypeScript application with Webpack. [`.github/workflows/release.yml`](.github/workflows/release.yml) runs `semantic-release` on pushes to `main` to tag releases and upload zipped `dist` archives (skipping upstream PR comments and keeping GitHub Pages deployment disabled unless the repository variable `DEPLOY_GITHUB_PAGES` is set to `true`).
+The build runs the geocoder, processes and validates source data, computes statistics, and bundles the React/TypeScript application with Webpack. [`.github/workflows/release.yml`](.github/workflows/release.yml) runs `semantic-release` on pushes to `master` to tag releases and upload zipped `dist` archives (skipping upstream PR comments and keeping GitHub Pages deployment disabled unless the repository variable `DEPLOY_GITHUB_PAGES` is set to `true`).
 
 ---
 
 ## Upstream Sync
 
-[`.github/workflows/sync-upstream.yml`](.github/workflows/sync-upstream.yml) checks [ingress-shards/ingress-shards.github.io](https://github.com/ingress-shards/ingress-shards.github.io) daily. A clean merge (lockfile-only conflicts are regenerated) that passes the build, typecheck, and tests is pushed to `main`, which Cloudflare Pages then deploys. Anything else is pushed to the `upstream-sync` branch with a pull request for manual review.
+[`.github/workflows/sync-upstream.yml`](.github/workflows/sync-upstream.yml) checks [ingress-shards/ingress-shards.github.io](https://github.com/ingress-shards/ingress-shards.github.io) daily. A clean merge (lockfile-only conflicts are regenerated) that passes the build, typecheck, and tests is pushed to `master`, which Cloudflare Pages then deploys. Anything else is pushed to the `upstream-sync` branch with a pull request for manual review.
 
 Add a `SYNC_TOKEN` secret (fine-grained PAT with Contents, Workflows, and Pull requests read/write on this repository) so merges that change workflow files can be pushed (`GITHUB_TOKEN` cannot push workflow changes).
 

@@ -3,10 +3,10 @@ name: Release & Deploy
 on:
   push:
     branches:
-      - main
+      - master
   pull_request:
     branches:
-      - main
+      - master
   workflow_dispatch:
 
 permissions:
@@ -80,7 +80,7 @@ jobs:
 
       - name: Tag & Release
         id: semantic
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         run: npx semantic-release --repository-url "https://github.com/${{ github.repository }}.git"
 
       - name: Upload Pages Artifact

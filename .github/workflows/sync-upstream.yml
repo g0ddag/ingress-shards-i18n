@@ -2,7 +2,7 @@ name: Sync upstream
 
 # Checks ingress-shards/ingress-shards.github.io for new commits every day.
 #  - Merges cleanly (or only package-lock.json conflicts, which are regenerated)
-#    and typecheck + tests + build pass: the merge is pushed to main, and the
+#    and typecheck + tests + build pass: the merge is pushed to master, and the
 #    Cloudflare Pages Git integration deploys it like any other push.
 #  - Otherwise: the merge attempt is pushed to the `upstream-sync` branch and a
 #    pull request is opened (or updated) for a manual merge.
@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: main
+          ref: master
           fetch-depth: 0
           token: ${{ secrets.SYNC_TOKEN || github.token }}
 
@@ -51,7 +51,7 @@ jobs:
             echo "Already up to date with upstream."
             echo "behind=false" >> "$GITHUB_OUTPUT"
           else
-            echo "Upstream commits not in main:"
+            echo "Upstream commits not in master:"
             git log --oneline "HEAD..upstream/$UPSTREAM_BRANCH" | tee upstream-commits.txt
             echo "behind=true" >> "$GITHUB_OUTPUT"
           fi
@@ -122,12 +122,12 @@ jobs:
           VERIFY: ${{ steps.verify.outcome }}
         run: |
           if [ "$CONFLICTS" = "false" ] && [ "$VERIFY" = "success" ]; then
-            git push origin HEAD:main
+            git push origin HEAD:master
             echo "merged=true" >> "$GITHUB_OUTPUT"
             # A previous manual-merge PR is no longer needed.
             pr="$(gh pr list --head "$SYNC_BRANCH" --state open --json number -q '.[0].number')"
             if [ -n "$pr" ]; then
-              gh pr close "$pr" --delete-branch --comment "Upstream was merged automatically into main."
+              gh pr close "$pr" --delete-branch --comment "Upstream was merged automatically into master."
             fi
             exit 0
           fi
@@ -147,6 +147,6 @@ jobs:
           if [ -n "$pr" ]; then
             gh pr comment "$pr" --body "$body"
           else
-            gh pr create --base main --head "$SYNC_BRANCH" \
+            gh pr create --base master --head "$SYNC_BRANCH" \
               --title "Sync upstream ingress-shards/main" --body "$body"
           fi
