@@ -12,10 +12,10 @@
     "homepage": "https://shards.ingress.observer/",
     "repository": {
         "type": "git",
-        "url": "https://github.com/g0ddag/ingress-shards-i18n.git"
+        "url": "https://github.com/ngaicde/ingress-shards-i18n.git"
     },
     "bugs": {
-        "url": "https://github.com/g0ddag/ingress-shards-i18n/issues"
+        "url": "https://github.com/ngaicde/ingress-shards-i18n/issues"
     },
     "type": "module",
     "private": true,

@@ -1,5 +1,5 @@
 // This fork's repository, linked from the GitHub button and the version label.
-export const REPO_URL = "https://github.com/g0ddag/ingress-shards-i18n";
+export const REPO_URL = "https://github.com/ngaicde/ingress-shards-i18n";
 
 import eventBlueprints from "../../conf/event_blueprints.json" with { type: "json" };
 

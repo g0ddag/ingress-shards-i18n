@@ -9,7 +9,7 @@ import common, { packageJson } from './webpack.common.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// This fork lives at github.com/g0ddag/ingress-shards-i18n; GitHub Pages serves
+// This fork lives at github.com/ngaicde/ingress-shards-i18n; GitHub Pages serves
 // it as a project page under the repository subpath, not the site root.
 const REPO_NAME = '/ingress-shards-i18n/';
 
