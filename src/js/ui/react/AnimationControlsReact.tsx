@@ -1,14 +1,15 @@
 import React, { useState, useSyncExternalStore } from "react";
-import IconButton from "@mui/material/IconButton";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import Paper from "@mui/material/Paper";
-import Tooltip from "@mui/material/Tooltip";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import PauseRoundedIcon from "@mui/icons-material/PauseRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import RepeatRoundedIcon from "@mui/icons-material/RepeatRounded";
 import { t } from "../../i18n/index.js";
+import { GlassButton } from "./liquid-glass/glass-button.js";
+import { GlassTabs } from "./liquid-glass/glass-tabs.js";
+import { MapButton } from "./MapButtonReact.js";
 import {
     getAnimationControlState,
     setAnimationSpeed,
@@ -19,77 +20,80 @@ import {
     type AnimationSpeed,
 } from "./animationControlStore.js";
 
-export function AnimationControlsReact(): React.JSX.Element | null {
-    const state = useSyncExternalStore(subscribeAnimationControls, getAnimationControlState);
-    const [speedAnchor, setSpeedAnchor] = useState<HTMLElement | null>(null);
-    if (!state.available) return null;
+const SPEEDS: AnimationSpeed[] = [0.5, 1, 2, 4];
 
-    const isPlaying = state.playback === 'playing';
-    const playbackLabel = t(isPlaying ? 'map.animation_pause' : 'map.animation_play');
-    const loopLabel = t(state.loop ? 'map.animation_loop_disable' : 'map.animation_loop_enable');
-    const linkLabel = t(state.linkSelectionEnabled ? 'map.animation_all_links' : 'map.animation_select_link');
-    const speedLabel = t('map.animation_speed', { speed: state.speed });
-    const speeds: AnimationSpeed[] = [0.5, 1, 2, 4];
-
+function SpeedMenu({ speed, label }: { speed: AnimationSpeed; label: string }): React.JSX.Element {
+    const [anchor, setAnchor] = useState<HTMLElement | null>(null);
     return (
         <>
-            <Paper className="animation-controls" elevation={0}>
-                <Tooltip title={playbackLabel} placement="left">
-                    <IconButton aria-label={playbackLabel} onClick={toggleAnimationPlayback}>
-                        {isPlaying ? <PauseRoundedIcon /> : <PlayArrowRoundedIcon />}
-                    </IconButton>
-                </Tooltip>
-                <Tooltip title={loopLabel} placement="left">
-                    <IconButton
-                        aria-label={loopLabel}
-                        aria-pressed={state.loop}
-                        className={state.loop ? 'is-active' : undefined}
-                        onClick={toggleAnimationLoop}
-                    >
-                        <RepeatRoundedIcon />
-                    </IconButton>
-                </Tooltip>
-                <Tooltip title={speedLabel} placement="left">
-                    <IconButton
-                        aria-label={speedLabel}
-                        aria-controls={speedAnchor ? 'animation-speed-menu' : undefined}
-                        aria-expanded={Boolean(speedAnchor)}
-                        onClick={event => setSpeedAnchor(event.currentTarget)}
-                    >
-                        <span className="animation-speed-label">{state.speed}×</span>
-                    </IconButton>
-                </Tooltip>
-                <Tooltip title={linkLabel} placement="left">
-                    <IconButton
-                        aria-label={linkLabel}
-                        aria-pressed={state.linkSelectionEnabled}
-                        className={state.linkSelectionEnabled ? 'is-active' : undefined}
-                        onClick={toggleAnimationLinkSelection}
-                    >
-                        <LinkRoundedIcon />
-                    </IconButton>
-                </Tooltip>
-            </Paper>
-            <Menu
-                id="animation-speed-menu"
-                anchorEl={speedAnchor}
-                open={Boolean(speedAnchor)}
-                onClose={() => setSpeedAnchor(null)}
-                slotProps={{ paper: { className: 'animation-speed-menu-paper' } }}
-            >
-                {speeds.map(speed => (
+            <MapButton label={label} aria-haspopup="menu" aria-expanded={Boolean(anchor)} onClick={event => setAnchor(event.currentTarget)}>
+                <span className="animation-speed-label">{speed}×</span>
+            </MapButton>
+            <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
+                {SPEEDS.map(option => (
                     <MenuItem
-                        key={speed}
-                        selected={state.speed === speed}
+                        key={option}
+                        selected={option === speed}
                         onClick={() => {
-                            setAnimationSpeed(speed);
-                            setSpeedAnchor(null);
+                            setAnimationSpeed(option);
+                            setAnchor(null);
                         }}
                     >
-                        {speed}×
+                        {option}×
                     </MenuItem>
                 ))}
             </Menu>
         </>
+    );
+}
+
+/** Play, speed, loop and link filter, in one bar like the controls of a video */
+export function AnimationControlsReact(): React.JSX.Element | null {
+    const state = useSyncExternalStore(subscribeAnimationControls, getAnimationControlState);
+    const narrow = useMediaQuery('(max-width: 600px)');
+    if (!state.available) return null;
+
+    const isPlaying = state.playback === 'playing';
+    const playbackLabel = t(isPlaying ? 'map.animation_pause' : 'map.animation_play');
+    const speedLabel = t('map.animation_speed', { speed: state.speed });
+
+    return (
+        <div className="animation-controls map-ground" role="toolbar">
+            <GlassButton
+                size="sm"
+                material="tinted"
+                className="animation-play bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+                aria-label={playbackLabel}
+                title={playbackLabel}
+                onClick={toggleAnimationPlayback}
+            >
+                {isPlaying ? <PauseRoundedIcon key="pause" /> : <PlayArrowRoundedIcon key="play" />}
+            </GlassButton>
+            {narrow
+                ? <SpeedMenu speed={state.speed} label={speedLabel} />
+                : (
+                    <GlassTabs
+                        size="sm"
+                        aria-label={speedLabel}
+                        value={String(state.speed)}
+                        onValueChange={value => setAnimationSpeed(Number(value) as AnimationSpeed)}
+                        options={SPEEDS.map(speed => ({ value: String(speed), label: `${speed}×` }))}
+                    />
+                )}
+            <MapButton
+                label={t(state.loop ? 'map.animation_loop_disable' : 'map.animation_loop_enable')}
+                pressed={state.loop}
+                onClick={toggleAnimationLoop}
+            >
+                <RepeatRoundedIcon />
+            </MapButton>
+            <MapButton
+                label={t(state.linkSelectionEnabled ? 'map.animation_all_links' : 'map.animation_select_link')}
+                pressed={state.linkSelectionEnabled}
+                onClick={toggleAnimationLinkSelection}
+            >
+                <LinkRoundedIcon />
+            </MapButton>
+        </div>
     );
 }

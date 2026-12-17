@@ -2,6 +2,7 @@ import "leaflet/dist/leaflet.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { setWorkerUrl } from "maplibre-gl";
 import "../../gen/flag-icons.css";
+import "../assets/liquid-glass.css";
 import "../assets/main.css";
 import { createRoot } from "react-dom/client";
 import { initMap, restoreRequested3DView } from "./ui/map/map-manager.js";

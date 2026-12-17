@@ -60,7 +60,7 @@ export default (env = {}) => {
                         priority: 30,
                     },
                     leaflet: {
-                        test: /[\\/]node_modules[\\/](leaflet|leaflet-providers|leaflet-relief|leaflet\.motion)[\\/]/,
+                        test: /[\\/]node_modules[\\/](leaflet|leaflet-providers|leaflet-relief)[\\/]/,
                         name: 'vendor-leaflet',
                         chunks: 'all',
                         priority: 25,

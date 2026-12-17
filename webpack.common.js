@@ -69,6 +69,13 @@ export default (env, { appVersion }) => {
                     exclude: /node_modules/,
                 },
                 {
+                    // Tailwind writes the classes of the Liquid Glass UI controls into this one file
+                    test: /liquid-glass\.css$/,
+                    enforce: 'pre',
+                    loader: 'postcss-loader',
+                    options: { postcssOptions: { plugins: ['@tailwindcss/postcss'] } },
+                },
+                {
                     // Cesium's package.json only flags Source/Widgets CSS as having
                     // side effects, so production tree-shaking would otherwise drop
                     // the Build/Cesium/Widgets/widgets.css import and the 3D viewer
@@ -250,9 +257,6 @@ export default (env, { appVersion }) => {
             extensionAlias: {
                 '.js': ['.ts', '.tsx', '.js'],
             },
-            alias: {
-                'leaflet.motion': fileURLToPath(import.meta.resolve('leaflet.motion/dist/leaflet.motion.min.js')),
-            }
         },
         output: {
             path: path.resolve(__dirname, 'dist'),

@@ -2,12 +2,11 @@
 // their own. These are intentionally untyped (`any`); see the "pragmatic
 // typing" note in the project's TypeScript migration plan. Full type
 // definitions for these Leaflet plugins aren't worth authoring by hand;
-// call sites that touch their dynamically-added APIs (`L.motion`,
-// `L.tileLayer.provider`, `L.Control.extend(...)` subclassing) use targeted
+// call sites that touch their dynamically-added APIs
+// (`L.tileLayer.provider`, `L.Control.extend(...)` subclassing) use targeted
 // `any` casts instead.
 
 declare module "leaflet-providers";
-declare module "leaflet.motion";
 
 declare module "*.png" {
     const src: string;

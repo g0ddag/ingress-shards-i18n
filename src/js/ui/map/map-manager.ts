@@ -1,7 +1,6 @@
 import * as L from "leaflet";
 import "@maplibre/maplibre-gl-leaflet";
 import "leaflet-providers";
-import "leaflet.motion";
 import "leaflet-relief";
 import { IS_TOUCH_SUPPORTED } from "../event-handler.js";
 import { Gcj02TileLayer } from "./gcj02-tile-layer.js";
@@ -9,6 +8,7 @@ import { decodeElevation, getTileElevationGrid, hsvToRgb, computeHillshadeIntens
 import { getColorMode, subscribeColorMode } from "../react/colorModeStore.js";
 import { t } from "../../i18n/index.js";
 import { is3DViewRequested, set3DViewRequested } from "./map-view-state.js";
+import { registerViewSwitch } from "../react/viewModeStore.js";
 
 // leaflet-providers has no type declarations of its own; `.provider(...)` is
 // a runtime augmentation of L.tileLayer.
@@ -267,46 +267,19 @@ export function initMap(): L.Map {
 
     const overlays = { [t('map.elevation')]: reliefLayer };
     L.control.layers(baseMaps, overlays, { position: "topleft" }).addTo(map);
-    map.addControl(createView3DToggle(map));
+    registerViewSwitch(async mode => {
+        // Lazily loaded so CesiumJS stays out of the main bundle until
+        // someone actually opens the 3D view.
+        const { hide3DView, show3DView } = await import('./map-3d.js');
+        if (mode === '2d') {
+            hide3DView();
+            return;
+        }
+        show3DView(map);
+        set3DViewRequested(true);
+    });
 
     return map;
-}
-
-function createView3DToggle(map: L.Map): L.Control {
-    const View3DToggle = L.Control.extend({
-        options: { position: 'topleft' },
-        onAdd: () => {
-            const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
-            const button = L.DomUtil.create('a', 'map-view-toggle-button', container);
-            button.href = '#';
-            button.textContent = '3D';
-            button.title = t('map.view_3d');
-            button.setAttribute('role', 'button');
-            button.setAttribute('aria-label', t('map.view_3d'));
-            L.DomEvent.on(button, 'click', async (event: Event) => {
-                L.DomEvent.preventDefault(event);
-                L.DomEvent.stopPropagation(event);
-                if (button.getAttribute('aria-busy') === 'true') return;
-                button.setAttribute('aria-busy', 'true');
-                button.title = t('map.view_3d');
-                button.setAttribute('aria-label', t('map.view_3d'));
-                // Lazily loaded so CesiumJS stays out of the main bundle
-                // until someone actually opens the 3D view.
-                try {
-                    await activate3DView(map);
-                    set3DViewRequested(true);
-                } catch (error) {
-                    console.error('Unable to load the 3D map', error);
-                    button.title = t('map.view_3d_error');
-                    button.setAttribute('aria-label', t('map.view_3d_error'));
-                } finally {
-                    button.removeAttribute('aria-busy');
-                }
-            });
-            return container;
-        },
-    });
-    return new View3DToggle();
 }
 
 async function activate3DView(map: L.Map): Promise<void> {

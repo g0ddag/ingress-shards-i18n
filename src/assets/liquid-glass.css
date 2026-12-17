@@ -1,0 +1,23 @@
+/* Tailwind is here for the classes of the Liquid Glass UI controls alone (src/js/ui/react/liquid-glass, copied
+   verbatim from github.com/bilalgursen/liquid-glass, MIT): no reset, and nothing else is read. */
+@layer theme, base;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source(none);
+@source "../js/ui/react";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+    :where(button[data-glass-host], [data-glass-host] button) {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+    }
+
+    :where([data-glass-host]) :where(svg, canvas) {
+        display: block;
+    }
+}

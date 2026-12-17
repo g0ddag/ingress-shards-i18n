@@ -9,6 +9,7 @@ import { CreditsMenuReact } from "./CreditsMenuReact.js";
 import { ThemeToggleReact } from "./ThemeToggleReact.js";
 import { SeasonScoreBannerReact } from "./SeasonScoreBannerReact.js";
 import { AnimationControlsReact } from "./AnimationControlsReact.js";
+import { ViewSwitchReact } from "./ViewSwitchReact.js";
 
 export function AppChrome(): React.JSX.Element {
     const mode = useSyncExternalStore(subscribeColorMode, getColorMode);
@@ -17,8 +18,11 @@ export function AppChrome(): React.JSX.Element {
     return (
         <ThemeProvider theme={theme}>
             <CssBaseline enableColorScheme />
-            <div className="react-ui-corner top-right">
-                <AnimationControlsReact />
+            <div className="react-ui-corner top-left">
+                <ViewSwitchReact />
+            </div>
+            <AnimationControlsReact />
+            <div className="react-ui-corner top-right map-ground">
                 <CreditsMenuReact />
                 <ThemeToggleReact />
                 <LanguageSwitcherReact />

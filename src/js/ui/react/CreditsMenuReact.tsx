@@ -1,24 +1,13 @@
 import React from "react";
-import { REPO_URL } from "../../constants.js";
-import IconButton from "@mui/material/IconButton";
-import Paper from "@mui/material/Paper";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import { REPO_URL } from "../../constants.js";
 import { t } from "../../i18n/index.js";
 
-
 export function CreditsMenuReact(): React.JSX.Element {
+    const label = t('credits.view_source');
     return (
-        <Paper className="react-credits-menu">
-            <IconButton
-                component="a"
-                href={REPO_URL}
-                target="_blank"
-                rel="noreferrer"
-                size="small"
-                aria-label={t('credits.view_source')}
-            >
-                <GitHubIcon fontSize="small" />
-            </IconButton>
-        </Paper>
+        <a className="map-button" href={REPO_URL} target="_blank" rel="noreferrer" aria-label={label} title={label}>
+            <GitHubIcon />
+        </a>
     );
 }

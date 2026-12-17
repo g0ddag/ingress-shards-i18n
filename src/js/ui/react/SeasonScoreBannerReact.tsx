@@ -1,5 +1,4 @@
 import React, { useSyncExternalStore } from "react";
-import Paper from "@mui/material/Paper";
 import { t } from "../../i18n/index.js";
 import { getSeasonScoreSnapshot, subscribeSeasonScore } from "./seasonScoreStore.js";
 import enlightenedLogoUrl from "../../../images/faction-enlightened.svg";
@@ -10,9 +9,8 @@ export function SeasonScoreBannerReact(): React.JSX.Element | null {
     if (!state) return null;
 
     return (
-        <Paper
-            className="season-score-banner"
-            component="a"
+        <a
+            className="season-score-banner map-ground"
             href={state.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -21,7 +19,6 @@ export function SeasonScoreBannerReact(): React.JSX.Element | null {
         >
             <div className="season-score-heading">
                 <strong>{state.seriesName}</strong>
-                <span aria-hidden="true"> · </span>
                 <span>{t('score.current_score')}</span>
             </div>
             <div className="season-score-values">
@@ -29,13 +26,11 @@ export function SeasonScoreBannerReact(): React.JSX.Element | null {
                     <img src={resistanceLogoUrl} alt="" />
                     <strong>{state.displayScore.scores.RES.toFixed(1)}</strong>
                 </span>
-                <span className="season-score-separator" aria-hidden="true">-</span>
                 <span className="season-score-faction faction-ENL" aria-label={t('faction.enlightened')}>
                     <strong>{state.displayScore.scores.ENL.toFixed(1)}</strong>
                     <img src={enlightenedLogoUrl} alt="" />
                 </span>
             </div>
-            <span className="season-score-source" aria-hidden="true">↗</span>
-        </Paper>
+        </a>
     );
 }

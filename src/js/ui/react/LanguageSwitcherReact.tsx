@@ -1,9 +1,8 @@
 import React, { useState } from "react";
-import IconButton from "@mui/material/IconButton";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import Paper from "@mui/material/Paper";
 import LanguageIcon from "@mui/icons-material/Language";
+import { MapButton } from "./MapButtonReact.js";
 import { SUPPORTED_LOCALES, getLocale, setLocale } from "../../i18n/index.js";
 
 const ROUTE_RESTORE_PARAM = 'ism-route';
@@ -27,24 +26,20 @@ export function LanguageSwitcherReact(): React.JSX.Element {
 
     return (
         <>
-            <Paper className="leaflet-language-switcher">
-                <IconButton
-                    size="small"
-                    aria-label="Language"
-                    aria-haspopup="menu"
-                    aria-expanded={Boolean(anchorEl)}
-                    onClick={(event) => setAnchorEl(event.currentTarget)}
-                >
-                    <LanguageIcon fontSize="small" />
-                </IconButton>
-            </Paper>
+            <MapButton
+                label="Language"
+                aria-haspopup="menu"
+                aria-expanded={Boolean(anchorEl)}
+                onClick={(event) => setAnchorEl(event.currentTarget)}
+            >
+                <LanguageIcon />
+            </MapButton>
             <Menu
                 anchorEl={anchorEl}
                 open={Boolean(anchorEl)}
                 onClose={() => setAnchorEl(null)}
-                anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                 transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                slotProps={{ paper: { className: 'language-menu-paper' } }}
             >
                 {SUPPORTED_LOCALES.map((locale) => (
                     <MenuItem

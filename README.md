@@ -127,7 +127,15 @@ Optional local build variables (`CARTO_API_KEY`, `CESIUM_ION_TOKEN`) can be plac
 | `npm test` | Run unit tests (3D geometry/terrain and GCJ-02 offset) |
 | `npm run analyze` | Production build with Webpack bundle analyzer report |
 
-The UI entry point is `src/js/index.tsx`. React components live in `src/js/ui/react`, 2D/3D map rendering and basemaps live in `src/js/ui/map`, and localisation dictionaries live in `src/js/i18n/index.ts`. Per-series processed data is generated under `gen/data/` during `prepare:data`.
+The UI entry point is `src/js/index.tsx`. React components live in `src/js/ui/react`, 2D/3D map rendering and basemaps live in `src/js/ui/map`, and localisation dictionaries live in `src/js/i18n/index.ts`. `src/js/ui/react/liquid-glass` holds [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) controls copied verbatim: do not edit them, copy them again to update. Tailwind is only there for their classes (`src/assets/liquid-glass.css`). Per-series processed data is generated under `gen/data/` during `prepare:data`.
+
+---
+
+### Keeping it at 60 frames a second
+
+- **2D:** all moving Shards of a view belong to one `ShardMotionLayer` with a single animation loop, and each is an image whose transform alone changes. Do not go back to one animated polyline per Shard: every one of them is projected and painted again in each frame.
+- **3D:** the globe draws only when something has changed (`requestRenderMode`), so call `keepRendering()` after adding anything to the scene. Moving Shards are billboards of one collection, and their crystal models exist only near the camera. Popup HTML is made when a popup opens.
+- **UI:** panels over the map are solid. A `backdrop-filter` there is drawn again for every frame of a moving map.
 
 ---
 
@@ -175,5 +183,7 @@ Published configuration JSON endpoints:
 ---
 
 ## Third-Party Assets & Licence
+
+The segmented controls and the play button are [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) (MIT, see [its licence](src/js/ui/react/liquid-glass/LICENSE)), built on UI SDK (`@ui-sdk/core` and `@ui-sdk/react`, Apache-2.0).
 
 The alternate Enlightened and Resistance faction symbols are adapted from [cr0ybot/ingress-logos](https://github.com/cr0ybot/ingress-logos) and are licensed under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Ingress names and faction marks belong to their respective trademark owners.

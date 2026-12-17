@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { REPO_URL } from "../../constants.js";
-import Paper from "@mui/material/Paper";
-import IconButton from "@mui/material/IconButton";
 import RemoveIcon from "@mui/icons-material/Remove";
 import AddIcon from "@mui/icons-material/Add";
+import { MapButton } from "./MapButtonReact.js";
 import { getDetailsPanelSnapshot, subscribeDetailsPanel } from "./detailsPanelStore.js";
 
 function setupGroupToggles(containerElement: HTMLElement): () => void {
@@ -90,23 +89,22 @@ export function DetailsPanelReact(): React.JSX.Element {
     const hasScoreTable = content.content.includes('ingress-event-scores');
 
     return (
-        <Paper className={`leaflet-details-panel${hasScoreTable ? ' score-details' : ''}${isCollapsed ? ' collapsed' : ''}`}>
+        <section className={`leaflet-details-panel map-ground${hasScoreTable ? ' score-details' : ''}${isCollapsed ? ' collapsed' : ''}`}>
             <div className="details-panel-header">
                 <div className="details-panel-flag" style={{ display: content.flagHtml ? 'flex' : 'none' }} dangerouslySetInnerHTML={{ __html: content.flagHtml ?? '' }} />
                 <div className="details-panel-title">
                     <h4 dangerouslySetInnerHTML={{ __html: content.title }} />
                 </div>
-                <IconButton
-                    className="details-panel-toggle"
-                    size="small"
-                    aria-label={isCollapsed ? 'Expand details' : 'Collapse details'}
+                <MapButton
+                    label={isCollapsed ? 'Expand details' : 'Collapse details'}
+                    aria-expanded={!isCollapsed}
                     onClick={() => setIsCollapsed(v => !v)}
                 >
-                    {isCollapsed ? <AddIcon fontSize="inherit" /> : <RemoveIcon fontSize="inherit" />}
-                </IconButton>
+                    {isCollapsed ? <AddIcon /> : <RemoveIcon />}
+                </MapButton>
             </div>
             <div className="details-panel-content" ref={contentRef} dangerouslySetInnerHTML={{ __html: content.content }} />
             <div className="details-panel-footer" dangerouslySetInnerHTML={{ __html: footerHtml }} />
-        </Paper>
+        </section>
     );
 }

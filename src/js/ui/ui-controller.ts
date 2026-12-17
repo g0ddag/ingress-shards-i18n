@@ -9,6 +9,7 @@ import { CUSTOM_SERIES_ID } from "../constants.js";
 import { t } from "../i18n/index.js";
 import { updateSeasonScore } from "./react/seasonScoreStore.js";
 import { restartShardMotionAfterMapMove } from "./map/shard-motion.js";
+import type { ShardMotionLayer } from "./map/shard-motion-layer.js";
 import {
     getAnimationControlState,
     reportAnimationPlayback,
@@ -30,11 +31,7 @@ interface MapLayer extends L.Layer {
     _seriesId?: string;
     _siteId?: string;
     _waveId?: string;
-    startShardMotion?: () => void;
-    shardMotionPaths?: L.Layer[];
-    setShardMotionPlaying?: (playing: boolean) => void;
-    setShardMotionLoop?: (loop: boolean) => void;
-    setShardMotionSpeed?: (speed: number) => void;
+    shardMotion?: ShardMotionLayer;
     setShardMotionLink?: (linkKey: string | null) => void;
 }
 
@@ -47,23 +44,24 @@ function handleShardMotionState(event: L.LeafletEvent & { playback?: AnimationPl
 }
 
 function activateMotionLayer(layer: L.Layer): void {
-    activeMotionLayer?.off('shardmotionstatechange', handleShardMotionState);
+    activeMotionLayer?.shardMotion?.off('shardmotionstatechange', handleShardMotionState);
     activeMotionLayer = layer as MapLayer;
-    activeMotionLayer.on('shardmotionstatechange', handleShardMotionState);
+    const { shardMotion } = activeMotionLayer;
+    shardMotion?.on('shardmotionstatechange', handleShardMotionState);
 
-    const hasMotion = (activeMotionLayer.shardMotionPaths?.length ?? 0) > 0;
+    const hasMotion = shardMotion?.hasMotion ?? false;
     setAnimationAvailable(hasMotion);
-    if (!hasMotion) return;
+    if (!shardMotion || !hasMotion) return;
 
     const state = getAnimationControlState();
-    activeMotionLayer.setShardMotionLoop?.(state.loop);
-    activeMotionLayer.setShardMotionSpeed?.(state.speed);
+    shardMotion.setLoop(state.loop);
+    shardMotion.setSpeed(state.speed);
     activeMotionLayer.setShardMotionLink?.(state.selectedLinkKey);
-    if (state.playback === 'paused') activeMotionLayer.setShardMotionPlaying?.(false);
+    if (state.playback === 'paused') shardMotion.setPlaying(false);
 }
 
 function deactivateMotionLayer(): void {
-    activeMotionLayer?.off('shardmotionstatechange', handleShardMotionState);
+    activeMotionLayer?.shardMotion?.off('shardmotionstatechange', handleShardMotionState);
     activeMotionLayer = null;
     setAnimationAvailable(false);
 }
@@ -279,14 +277,12 @@ export function initController(mapInstance: L.Map): void {
         animationCommandVersion = state.commandVersion;
         if (!activeMotionLayer || !is2DMapVisible()) return;
 
-        activeMotionLayer.setShardMotionLoop?.(state.loop);
-        activeMotionLayer.setShardMotionSpeed?.(state.speed);
+        const { shardMotion } = activeMotionLayer;
+        shardMotion?.setLoop(state.loop);
+        shardMotion?.setSpeed(state.speed);
         activeMotionLayer.setShardMotionLink?.(state.selectedLinkKey);
-        if (state.playback === 'playing') {
-            activeMotionLayer.setShardMotionPlaying?.(true);
-        } else if (state.playback === 'paused') {
-            activeMotionLayer.setShardMotionPlaying?.(false);
-        }
+        if (state.playback === 'playing') shardMotion?.setPlaying(true);
+        else if (state.playback === 'paused') shardMotion?.setPlaying(false);
     });
 }
 

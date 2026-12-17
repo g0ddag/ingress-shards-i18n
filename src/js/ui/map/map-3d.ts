@@ -1,13 +1,15 @@
 import * as L from "leaflet";
 import {
     ArcType,
+    Billboard,
+    BillboardCollection,
     BoundingSphere,
     Cartesian2,
     Cartesian3,
     Cartographic,
     Color,
     ConstantProperty,
-    ConstantPositionProperty,
+    CallbackPositionProperty,
     CallbackProperty,
     createWorldTerrainAsync,
     DistanceDisplayCondition,
@@ -39,6 +41,7 @@ import {
     selectAnimationLink,
     subscribeAnimationControls,
 } from "../react/animationControlStore.js";
+import { reportViewMode } from "../react/viewModeStore.js";
 import { t } from "../../i18n/index.js";
 import { getAllSeriesIds, getSeriesMetadata } from "../../data/data-store.js";
 import { navigate } from "../../router.js";
@@ -52,6 +55,7 @@ import {
 } from "./map-3d-geometry.js";
 import shardIconUrl from "../../../images/abaddon1_shard.png";
 import { set3DViewRequested } from "./map-view-state.js";
+import { ShardMotionLayer, type ShardTrack } from "./shard-motion-layer.js";
 import {
     resolveTerrainProvider,
     sampleRoutesTerrain,
@@ -70,18 +74,15 @@ const MAX_SAMPLES_PER_SEGMENT = 48;
 const SHARD_ANIMATION_START_DELAY_MS = 1100;
 const SHARD_LOGO_SIZE_PIXELS = 14;
 const SHARD_LOGO_MIN_DISTANCE_METERS = 900;
+// Beyond this the crystal is smaller on screen than the logo in front of it
+const SHARD_MODEL_MAX_DISTANCE_METERS = 1500;
+const HOVER_PICK_INTERVAL_MS = 80;
+// Geometry and textures of a new view are built over several frames
+const SETTLE_RENDER_MS = 4000;
 const TARGET_SIZE_METERS = 32;
 const TARGET_TERRAIN_OFFSET_METERS = 1.5;
 const PORTAL_HIT_SIZE_PIXELS = 30;
 const SERIES_GLOBE_CAMERA_HEIGHT_METERS = 12_000_000;
-
-interface MotionPolyline extends L.Polyline {
-    motionStart?: () => void;
-    _linePoints?: L.LatLng[];
-    motionOptions?: { duration?: number };
-    baseMotionDuration?: number;
-    shardPaths?: string[];
-}
 
 interface SelectablePolyline extends L.Polyline {
     _shardPathKey?: string;
@@ -111,6 +112,14 @@ interface GroundedShardAnimation extends Omit<ShardAnimation, "points"> {
     points: GroundedTerrainRoutePoint[];
 }
 
+interface MotionShard {
+    animation: GroundedShardAnimation;
+    logo: Billboard;
+    position: Cartesian3;
+}
+
+type PopupSource = () => string | null;
+
 function createImageryProvider(mode: "light" | "dark"): UrlTemplateImageryProvider {
     // CARTO's anonymous raster tiles now return an "API KEY REQUIRED"
     // placeholder, and Cesium cannot draw CARTO's vector styles. Esri's gray
@@ -131,7 +140,6 @@ class View3D {
     private readonly siteTerrainProviderReady: Promise<TerrainProvider>;
     private viewer: Viewer | null = null;
     private clickHandler: ScreenSpaceEventHandler | null = null;
-    private exitControl: HTMLDivElement | null = null;
     private controlHost: HTMLDivElement | null = null;
     private seasonToggle: HTMLButtonElement | null = null;
     private seasonMenu: HTMLDivElement | null = null;
@@ -141,17 +149,22 @@ class View3D {
     private waveToggle: HTMLButtonElement | null = null;
     private currentWaveSiteKey = "";
     private popup: HTMLDivElement | null = null;
-    private readonly popupHtmlByEntityId = new Map<string, string>();
+    private readonly popupByEntityId = new Map<string, PopupSource>();
     private readonly clickActionByEntityId = new Map<string, () => void>();
     private readonly linkKeyByEntityId = new Map<string, string>();
     private readonly linkEntities: Array<{ entity: Entity; linkKey: string; baseWidth: number }> = [];
-    private motionShardEntities: Entity[] = [];
-    private shardAnimations: GroundedShardAnimation[] = [];
-    private shardAnimationFrame: number | null = null;
+    private motionShards: MotionShard[] = [];
+    private motionShardLogos: BillboardCollection | null = null;
+    // The crystals of the moving shards near the camera, made when first needed
+    private readonly motionShardEntities = new Map<MotionShard, Entity>();
+    private shardAnimationRunning = false;
+    private hoverPosition: Cartesian2 | null = null;
+    private hoverTimer: ReturnType<typeof setTimeout> | null = null;
+    private cameraMoving = false;
+    private settleUntil = 0;
     private shardAnimationTimer: ReturnType<typeof setTimeout> | null = null;
     private shardAnimationElapsed = 0;
     private shardAnimationLastTickAt = 0;
-    private shardAnimationGeneration = 0;
     private activeSelectedLinkKey: string | null = null;
     private animationCommandVersion = getAnimationControlState().commandVersion;
     private remirrorTimer: ReturnType<typeof setTimeout> | null = null;
@@ -179,11 +192,13 @@ class View3D {
             this.siteTerrainProvider = provider;
             if (!this.viewer || !this.active || this.seriesOverviewActive) return;
             this.viewer.terrainProvider = provider;
+            this.keepRendering();
         });
 
         subscribeColorMode(() => {
             if (!this.viewer) return;
             this.replaceImagery();
+            this.keepRendering();
         });
         subscribeAnimationControls(() => {
             const state = getAnimationControlState();
@@ -208,9 +223,12 @@ class View3D {
         this.active = true;
         this.leafletMap.getContainer().style.visibility = "hidden";
         this.container.classList.add("map3d-active");
+        reportViewMode("3d");
 
         if (!this.viewer) this.createViewer();
-        this.viewer?.resize();
+        this.viewer!.useDefaultRenderLoop = true;
+        this.viewer!.resize();
+        this.keepRendering();
         this.syncCameraFromLeaflet(false);
         void this.syncCameraFromLeafletTerrain(false);
         this.syncRouteControls();
@@ -229,10 +247,12 @@ class View3D {
         this.leafletMap.off("layeradd layerremove", this.handleLeafletLayerChange);
         this.leafletMap.off("moveend", this.handleLeafletMoveEnd);
         this.syncLeafletFromCamera();
+        if (this.viewer) this.viewer.useDefaultRenderLoop = false;
         this.container.classList.remove("map3d-active");
         this.leafletMap.getContainer().style.visibility = "";
         this.leafletMap.invalidateSize();
         set3DViewRequested(false);
+        reportViewMode("2d");
     }
 
     private createViewer(): void {
@@ -249,7 +269,10 @@ class View3D {
             fullscreenButton: false,
             infoBox: false,
             selectionIndicator: false,
-            requestRenderMode: false,
+            // A still globe costs nothing: frames are drawn when the camera,
+            // the tiles or the shards have changed.
+            requestRenderMode: true,
+            maximumRenderTimeChange: Number.POSITIVE_INFINITY,
         });
         this.replaceImagery();
 
@@ -261,7 +284,6 @@ class View3D {
             ? Color.fromCssColorString("#070b12")
             : Color.fromCssColorString("#b8d8ef");
 
-        this.createExitControl();
         this.createControlHost();
         this.clickHandler = new ScreenSpaceEventHandler(scene.canvas);
         this.clickHandler.setInputAction((movement: { position: Cartesian2 }) => {
@@ -278,19 +300,37 @@ class View3D {
                 clickAction();
                 return;
             }
-            const html = entity ? this.popupHtmlByEntityId.get(entity.id) : undefined;
+            const html = entity ? this.popupByEntityId.get(entity.id)?.() : undefined;
             if (html) this.openPopup(movement.position, html);
             else this.closePopup();
         }, ScreenSpaceEventType.LEFT_CLICK);
         this.clickHandler.setInputAction((movement: { endPosition: Cartesian2 }) => {
-            const picked = scene.pick(movement.endPosition) as { id?: Entity } | undefined;
-            const entity = picked?.id;
-            const interactive = Boolean(entity && (
-                this.popupHtmlByEntityId.has(entity.id)
-                || this.clickActionByEntityId.has(entity.id)
-            ));
-            scene.canvas.style.cursor = interactive ? "pointer" : "";
+            this.hoverPosition = Cartesian2.clone(movement.endPosition, this.hoverPosition ?? new Cartesian2());
+            this.hoverTimer ??= setTimeout(() => this.updateHoverCursor(), HOVER_PICK_INTERVAL_MS);
         }, ScreenSpaceEventType.MOUSE_MOVE);
+
+        this.viewer.camera.moveStart.addEventListener(() => { this.cameraMoving = true; });
+        this.viewer.camera.moveEnd.addEventListener(() => { this.cameraMoving = false; });
+        scene.preUpdate.addEventListener(() => this.advanceShards());
+    }
+
+    // Picking draws the scene once more, so it waits until the pointer and the
+    // camera have had their frame, and never runs during a drag.
+    private updateHoverCursor(): void {
+        this.hoverTimer = null;
+        if (!this.viewer || !this.active || !this.hoverPosition || this.cameraMoving) return;
+        const { scene } = this.viewer;
+        const picked = scene.pick(this.hoverPosition) as { id?: Entity } | undefined;
+        const entity = picked?.id;
+        const interactive = Boolean(entity && (
+            this.popupByEntityId.has(entity.id)
+            || this.clickActionByEntityId.has(entity.id)
+        ));
+        scene.canvas.style.cursor = interactive ? "pointer" : "";
+    }
+
+    private keepRendering(): void {
+        this.settleUntil = performance.now() + SETTLE_RENDER_MS;
     }
 
     private replaceImagery(): void {
@@ -300,20 +340,6 @@ class View3D {
         this.viewer.scene.backgroundColor = getColorMode() === "dark"
             ? Color.fromCssColorString("#070b12")
             : Color.fromCssColorString("#b8d8ef");
-    }
-
-    private createExitControl(): void {
-        this.exitControl = document.createElement("div");
-        this.exitControl.className = "map-view-exit-ctrl";
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "map-view-toggle-button";
-        button.textContent = "2D";
-        button.title = t("map.view_2d");
-        button.setAttribute("aria-label", t("map.view_2d"));
-        button.addEventListener("click", () => this.hide());
-        this.exitControl.appendChild(button);
-        this.container.appendChild(this.exitControl);
     }
 
     private createControlHost(): void {
@@ -544,11 +570,12 @@ class View3D {
         this.mirrorGeneration++;
         this.stopShardAnimations();
         this.closePopup();
-        this.popupHtmlByEntityId.clear();
+        this.popupByEntityId.clear();
         this.clickActionByEntityId.clear();
         this.linkKeyByEntityId.clear();
         this.linkEntities.length = 0;
         this.viewer?.entities.removeAll();
+        this.keepRendering();
     }
 
     private async mirrorLeafletLayers(): Promise<void> {
@@ -560,9 +587,15 @@ class View3D {
         const staticShards: Array<{ marker: L.Marker; route: RoutePoint[] }> = [];
         const seriesLocations: L.LatLng[] = [];
 
+        // One change for the whole view instead of one for every portal
+        this.viewer.entities.suspendEvents();
         this.leafletMap.eachLayer(layer => {
+            if (layer instanceof ShardMotionLayer) {
+                animations.push(...layer.tracks.map(buildShardAnimation));
+                return;
+            }
+
             if (layer instanceof L.Marker) {
-                if ("showMarker" in layer.options) return;
                 if (layer.options.pane === "shardPane") {
                     const position = layer.getLatLng();
                     staticShards.push({
@@ -582,16 +615,11 @@ class View3D {
             }
 
             if (layer instanceof L.Polyline) {
-                const motionLayer = layer as MotionPolyline;
-                if (typeof motionLayer.motionStart === "function") {
-                    const animation = buildShardAnimation(motionLayer);
-                    if (animation) animations.push(animation);
-                    return;
-                }
                 const latLngs = flattenLatLngs(layer.getLatLngs());
                 if (latLngs.length >= 2) links.push({ layer, route: sampleRoute(latLngs) });
             }
         });
+        this.viewer.entities.resumeEvents();
 
         if (seriesLocations.length > 0) {
             this.seriesOverviewActive = true;
@@ -609,6 +637,7 @@ class View3D {
         ]);
         if (!this.viewer || !this.active || generation !== this.mirrorGeneration) return;
 
+        this.viewer.entities.suspendEvents();
         links.forEach((link, index) => this.mirrorPolyline(link.layer, groundedRoutes[index]));
         const groundedAnimations = animations.map((animation, index): GroundedShardAnimation => ({
             ...animation,
@@ -624,7 +653,9 @@ class View3D {
             );
             this.registerPopup(entity, getBoundPopupHtml(shard.marker));
         });
-        this.startShardAnimations(groundedAnimations, generation);
+        this.viewer.entities.resumeEvents();
+        this.keepRendering();
+        this.startShardAnimations(groundedAnimations);
     }
 
     private showSeriesGlobe(locations: L.LatLng[]): void {
@@ -720,6 +751,7 @@ class View3D {
             if (canNavigate) this.clickActionByEntityId.set(entity.id, () => marker.fire("click"));
             void seriesPin?.ready.then(imageUrl => {
                 if (entity.billboard) entity.billboard.image = new ConstantProperty(imageUrl);
+                this.keepRendering();
             });
         }
         return entity;
@@ -802,6 +834,7 @@ class View3D {
                 uri: SHARD_MODEL_URI,
                 scale: SHARD_MODEL_SCALE,
                 runAnimations: false,
+                distanceDisplayCondition: new DistanceDisplayCondition(0, SHARD_MODEL_MAX_DISTANCE_METERS),
             },
             billboard: {
                 image: shardIconUrl,
@@ -819,17 +852,30 @@ class View3D {
         });
     }
 
-    private startShardAnimations(animations: GroundedShardAnimation[], generation: number): void {
+    private startShardAnimations(animations: GroundedShardAnimation[]): void {
         if (!this.viewer || animations.length === 0) return;
         this.stopShardAnimations();
-        this.shardAnimations = animations;
-        this.shardAnimationGeneration = generation;
-        this.shardAnimationElapsed = 0;
-        this.motionShardEntities = animations.map(animation => {
-            const first = animation.points[0];
-            return this.createShardEntity(first.lng, first.lat, first.groundHeight + first.arcHeight);
+        const { scene } = this.viewer;
+        const logos = scene.primitives.add(new BillboardCollection({ scene })) as BillboardCollection;
+        this.motionShardLogos = logos;
+        this.motionShards = animations.map(animation => {
+            const position = new Cartesian3();
+            placeAlongPath(animation, 0, position);
+            const logo = logos.add({
+                position,
+                image: shardIconUrl,
+                width: SHARD_LOGO_SIZE_PIXELS,
+                height: SHARD_LOGO_SIZE_PIXELS,
+                distanceDisplayCondition: new DistanceDisplayCondition(
+                    SHARD_LOGO_MIN_DISTANCE_METERS,
+                    Number.POSITIVE_INFINITY,
+                ),
+                disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            });
+            return { animation, logo, position };
         });
         this.applyShardAnimationSelection(false);
+        this.keepRendering();
 
         if (getAnimationControlState().playback === 'paused') return;
         reportAnimationPlayback('playing');
@@ -843,70 +889,80 @@ class View3D {
         if (
             !this.viewer ||
             !this.active ||
-            this.shardAnimations.length === 0 ||
+            this.motionShards.length === 0 ||
             this.shardAnimationTimer ||
-            this.shardAnimationFrame !== null ||
+            this.shardAnimationRunning ||
             getAnimationControlState().playback !== 'playing'
         ) return;
 
-        const longestDuration = Math.max(...this.shardAnimations.map(animation => animation.duration));
+        const longestDuration = Math.max(...this.motionShards.map(({ animation }) => animation.duration));
         if (this.shardAnimationElapsed >= longestDuration) this.shardAnimationElapsed = 0;
         this.shardAnimationLastTickAt = performance.now();
-        const generation = this.shardAnimationGeneration;
+        this.shardAnimationRunning = true;
+        this.viewer.scene.requestRender();
+    }
 
-        const tick = () => {
-            if (
-                !this.viewer ||
-                !this.active ||
-                generation !== this.mirrorGeneration ||
-                getAnimationControlState().playback !== 'playing'
-            ) {
-                this.shardAnimationFrame = null;
-                return;
-            }
+    // Runs before each frame Cesium considers, drawn or not
+    private advanceShards(): void {
+        if (!this.viewer || !this.active) return;
+        const { scene } = this.viewer;
+        const now = performance.now();
+        if (now < this.settleUntil) scene.requestRender();
 
-            const now = performance.now();
-            this.shardAnimationElapsed += (now - this.shardAnimationLastTickAt) * getAnimationControlState().speed;
+        const { loop, playback, selectedLinkKey, speed } = getAnimationControlState();
+        if (this.shardAnimationRunning && playback !== 'playing') this.shardAnimationRunning = false;
+        if (this.shardAnimationRunning) {
+            this.shardAnimationElapsed += (now - this.shardAnimationLastTickAt) * speed;
             this.shardAnimationLastTickAt = now;
             let allDone = true;
-            const selectedLinkKey = getAnimationControlState().selectedLinkKey;
-            this.shardAnimations.forEach((animation, index) => {
-                if (selectedLinkKey && !animation.linkKeys.includes(selectedLinkKey)) return;
-                const progress = animation.duration > 0
-                    ? Math.min(1, this.shardAnimationElapsed / animation.duration)
-                    : 1;
+            for (const shard of this.motionShards) {
+                if (!isOnLink(shard, selectedLinkKey)) continue;
+                const { duration } = shard.animation;
+                const progress = duration > 0 ? Math.min(1, this.shardAnimationElapsed / duration) : 1;
                 if (progress < 1) allDone = false;
-                const point = pointAlongPath(animation, progress);
-                const shardEntity = this.motionShardEntities[index];
-                shardEntity.position = new ConstantPositionProperty(
-                    Cartesian3.fromDegrees(
-                        point.lng,
-                        point.lat,
-                        point.groundHeight + point.arcHeight + SHARD_MODEL_GROUND_OFFSET_METERS,
-                    ),
-                );
-            });
-
-            if (allDone && getAnimationControlState().loop) {
-                this.shardAnimationElapsed = 0;
-                this.shardAnimationLastTickAt = performance.now();
-                this.shardAnimationFrame = requestAnimationFrame(tick);
-            } else if (allDone) {
-                this.shardAnimationFrame = null;
-                reportAnimationPlayback('ended');
-            } else {
-                this.shardAnimationFrame = requestAnimationFrame(tick);
+                placeAlongPath(shard.animation, progress, shard.position);
+                shard.logo.position = shard.position;
             }
-        };
-        tick();
+            if (allDone && loop) {
+                this.shardAnimationElapsed = 0;
+            } else if (allDone) {
+                this.shardAnimationRunning = false;
+                reportAnimationPlayback('ended');
+            }
+            scene.requestRender();
+        }
+        this.showNearbyShardModels(selectedLinkKey);
+    }
+
+    private showNearbyShardModels(selectedLinkKey: string | null): void {
+        if (!this.viewer) return;
+        const camera = this.viewer.camera.positionWC;
+        const limit = SHARD_MODEL_MAX_DISTANCE_METERS ** 2;
+        for (const shard of this.motionShards) {
+            const near = isOnLink(shard, selectedLinkKey)
+                && Cartesian3.distanceSquared(camera, shard.position) < limit;
+            let entity = this.motionShardEntities.get(shard);
+            if (!entity && near) {
+                entity = this.viewer.entities.add({
+                    id: this.entityId("moving-shard"),
+                    position: new CallbackPositionProperty(() => shard.position, false),
+                    model: {
+                        uri: SHARD_MODEL_URI,
+                        scale: SHARD_MODEL_SCALE,
+                        runAnimations: false,
+                    },
+                });
+                this.motionShardEntities.set(shard, entity);
+                this.keepRendering();
+            }
+            if (entity && entity.show !== near) entity.show = near;
+        }
     }
 
     private applyShardAnimationSelection(restart = true): void {
         const selectedLinkKey = getAnimationControlState().selectedLinkKey;
         this.activeSelectedLinkKey = selectedLinkKey;
-        this.motionShardEntities.forEach((entity, index) => {
-            entity.show = !selectedLinkKey || this.shardAnimations[index]?.linkKeys.includes(selectedLinkKey);
-        });
+        for (const shard of this.motionShards) shard.logo.show = isOnLink(shard, selectedLinkKey);
         this.linkEntities.forEach(({ entity, linkKey, baseWidth }) => {
             if (!entity.polyline) return;
             const selected = !selectedLinkKey || linkKey === selectedLinkKey;
@@ -916,6 +972,7 @@ class View3D {
         });
 
         if (!restart) return;
+        this.keepRendering();
         this.pauseShardAnimations();
         this.shardAnimationElapsed = 0;
         if (getAnimationControlState().playback === 'playing') this.resumeShardAnimations();
@@ -924,8 +981,7 @@ class View3D {
     private pauseShardAnimations(): void {
         if (this.shardAnimationTimer) clearTimeout(this.shardAnimationTimer);
         this.shardAnimationTimer = null;
-        if (this.shardAnimationFrame !== null) cancelAnimationFrame(this.shardAnimationFrame);
-        this.shardAnimationFrame = null;
+        this.shardAnimationRunning = false;
     }
 
     private async groundRoutes(
@@ -960,15 +1016,18 @@ class View3D {
 
     private stopShardAnimations(): void {
         this.pauseShardAnimations();
-        this.motionShardEntities = [];
-        this.shardAnimations = [];
+        for (const entity of this.motionShardEntities.values()) this.viewer?.entities.remove(entity);
+        this.motionShardEntities.clear();
+        if (this.motionShardLogos) this.viewer?.scene.primitives.remove(this.motionShardLogos);
+        this.motionShardLogos = null;
+        this.motionShards = [];
         this.shardAnimationElapsed = 0;
         this.shardAnimationLastTickAt = 0;
         this.activeSelectedLinkKey = null;
     }
 
-    private registerPopup(entity: Entity, html: string | null): void {
-        if (html) this.popupHtmlByEntityId.set(entity.id, html);
+    private registerPopup(entity: Entity, popup: PopupSource | null): void {
+        if (popup) this.popupByEntityId.set(entity.id, popup);
     }
 
     private entityId(kind: string): string {
@@ -1016,9 +1075,8 @@ function sampleRoute(latLngs: L.LatLng[]): RoutePoint[] {
     return points;
 }
 
-function buildShardAnimation(motionLayer: MotionPolyline): ShardAnimation | null {
-    if (!motionLayer._linePoints || motionLayer._linePoints.length < 2) return null;
-    const points = sampleRoute(motionLayer._linePoints);
+function buildShardAnimation(track: ShardTrack): ShardAnimation {
+    const points = sampleRoute(track.points);
     const cumulative = [0];
     for (let index = 1; index < points.length; index++) {
         cumulative.push(cumulative[index - 1] + L.latLng(points[index - 1].lat, points[index - 1].lng)
@@ -1028,11 +1086,24 @@ function buildShardAnimation(motionLayer: MotionPolyline): ShardAnimation | null
         points,
         cumulative,
         totalDistance: cumulative[cumulative.length - 1],
-        duration: motionLayer.baseMotionDuration
-            ?? motionLayer.motionOptions?.duration
-            ?? (motionLayer._linePoints.length - 1) * 1000,
-        linkKeys: motionLayer.shardPaths ?? [],
+        duration: track.duration,
+        linkKeys: track.linkKeys,
     };
+}
+
+function isOnLink({ animation }: MotionShard, linkKey: string | null): boolean {
+    return !linkKey || animation.linkKeys.includes(linkKey);
+}
+
+function placeAlongPath(animation: GroundedShardAnimation, progress: number, result: Cartesian3): void {
+    const point = pointAlongPath(animation, progress);
+    Cartesian3.fromDegrees(
+        point.lng,
+        point.lat,
+        point.groundHeight + point.arcHeight + SHARD_MODEL_GROUND_OFFSET_METERS,
+        undefined,
+        result,
+    );
 }
 
 function pointAlongPath(animation: GroundedShardAnimation, progress: number): GroundedTerrainRoutePoint {
@@ -1207,12 +1278,16 @@ function resolveLayerContent(layer: L.Layer, content: unknown): string | null {
     return null;
 }
 
-function getBoundPopupHtml(layer: L.Layer): string | null {
-    return resolveLayerContent(layer, layer.getPopup?.()?.getContent());
+// A city has hundreds of portals and links, and each popup is a long history:
+// its HTML is made when someone opens it.
+function getBoundPopupHtml(layer: L.Layer): PopupSource | null {
+    const content = layer.getPopup?.()?.getContent();
+    return content ? () => resolveLayerContent(layer, content) : null;
 }
 
-function getBoundTooltipHtml(layer: L.Layer): string | null {
-    return resolveLayerContent(layer, layer.getTooltip?.()?.getContent());
+function getBoundTooltipHtml(layer: L.Layer): PopupSource | null {
+    const content = layer.getTooltip?.()?.getContent();
+    return content ? () => resolveLayerContent(layer, content) : null;
 }
 
 function normalizePoint(point: L.PointExpression | undefined): [number, number] | null {
@@ -1241,4 +1316,8 @@ let view3dInstance: View3D | null = null;
 export function show3DView(leafletMap: L.Map): void {
     if (!view3dInstance) view3dInstance = new View3D(leafletMap);
     view3dInstance.show();
+}
+
+export function hide3DView(): void {
+    view3dInstance?.hide();
 }

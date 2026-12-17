@@ -1,7 +1,7 @@
 /* ============================================================
-   Ingress Shards Map: Photon OLED Design System
-   High-contrast #000/#101010 surfaces with neutral hairlines,
-   paired with a clean #f5f5f7/#fff light counterpart.
+   Ingress Shards Map: plain black and white over the map, as on
+   ngaic.de. Panels are solid, because a blur over a moving map is
+   drawn again for every frame. Color belongs to the factions.
    ============================================================ */
 
 :root {
@@ -14,62 +14,30 @@
     --color-tie: #AF00FF;
     --color-mac: #ff0028;
 
-    /* Photon OLED dark surface tokens */
-    --glass-bg: rgba(16, 16, 16, 0.90);
-    --glass-bg-solid: #101010;
-    --glass-border: #262626;
-    --glass-border-strong: rgba(255, 255, 255, 0.30);
-    --glass-blur: blur(16px) saturate(1.15);
-    --text-primary: #ffffff;
-    --text-secondary: rgba(255, 255, 255, 0.72);
-    --text-muted: rgba(255, 255, 255, 0.45);
-    --surface-hover: rgba(255, 255, 255, 0.06);
-    --surface-active: rgba(255, 255, 255, 0.11);
-    --surface-input: #080808;
-    --divider: rgba(255, 255, 255, 0.08);
-    --scrollbar-thumb: rgba(255, 255, 255, 0.22);
-    --radius-md: 14px;
-    --radius-sm: 10px;
-    --shadow-glass: 0 12px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    --shadow-pill: 0 10px 28px rgba(0, 0, 0, 0.65), inset 0 0 6px 1px rgba(255, 255, 255, 0.16);
-    --focus-ring: rgba(255, 255, 255, 0.16);
-    --font-mono: 'IBM Plex Mono', 'SF Mono', Menlo, Consolas, monospace;
-    --page-bg: #000000;
-    /* UI accent for links/hover/focus highlights, distinct from --color-signal,
-       which is a game-data color (shard signal paths, marker pin state) and
-       must stay constant across themes. */
-    --color-accent: #ffffff;
-    --intel-link: #ffffff;
+    --ground: #161617;
+    --raise: #2c2c2f;
+    --line: rgba(255, 255, 255, 0.1);
+    --ink: #f5f5f7;
+    --ink-dim: #a1a1a8;
+    --fill: #232325;
+    --shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+    --page-bg: #0a0a0a;
+    --gutter: 16px;
 }
 
-/* ============================================================
-   Light theme: Photon light surface tokens (#f5f5f7 / #ffffff).
-   Dark is the default; opted into via the theme toggle, which
-   stamps data-theme="light" on <html>.
-   ============================================================ */
 :root[data-theme="light"] {
     /* Faction geometry keeps its canonical map colour; text uses darker,
        lower-saturation variants for contrast and less glare on white UI. */
     --color-res: #0067b8;
     --color-enl: #087a2f;
-    --glass-bg: rgba(255, 255, 255, 0.92);
-    --glass-bg-solid: #ffffff;
-    --glass-border: #e5e5e5;
-    --glass-border-strong: #a3a3a3;
-    --text-primary: #000000;
-    --text-secondary: rgba(0, 0, 0, 0.70);
-    --text-muted: rgba(0, 0, 0, 0.48);
-    --surface-hover: rgba(0, 0, 0, 0.045);
-    --surface-active: rgba(0, 0, 0, 0.08);
-    --surface-input: #f5f5f7;
-    --divider: rgba(0, 0, 0, 0.08);
-    --scrollbar-thumb: rgba(0, 0, 0, 0.22);
-    --shadow-glass: 0 10px 28px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06);
-    --shadow-pill: 0 10px 24px rgba(0, 0, 0, 0.10), inset 0 0 6px 1px rgba(0, 0, 0, 0.04);
-    --focus-ring: rgba(0, 0, 0, 0.12);
+    --ground: #ffffff;
+    --raise: #e9e9ec;
+    --line: rgba(0, 0, 0, 0.08);
+    --ink: #111112;
+    --ink-dim: #6a6a70;
+    --fill: #f2f2f4;
+    --shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 12px 32px -14px rgba(0, 0, 0, 0.3);
     --page-bg: #f5f5f7;
-    --color-accent: #000000;
-    --intel-link: #000000;
 }
 
 html,
@@ -94,58 +62,123 @@ body {
 }
 
 body {
-    color: var(--text-primary);
+    color: var(--ink);
+    letter-spacing: -0.011em;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* ============================================================
-   Links: crisp Photon dotted underline
-   ============================================================ */
 a {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-decoration-style: dotted;
-    text-decoration-color: var(--glass-border-strong);
+    color: inherit;
+    text-decoration-color: var(--ink-dim);
+    text-decoration-thickness: 1px;
     text-underline-offset: 3px;
-    transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 a:hover {
-    color: var(--color-accent);
-    text-decoration-color: var(--color-accent);
+    text-decoration-color: currentColor;
+}
+
+/* Everything that floats over the map stands on the same plain ground */
+.map-ground {
+    background: var(--ground) !important;
+    box-shadow: var(--shadow);
+    color: var(--ink);
+}
+
+.map-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.map-button .MuiSvgIcon-root {
+    font-size: 20px;
+}
+
+.map-button[aria-pressed="true"] {
+    background: var(--raise);
+}
+
+.map-button:focus-visible,
+.leaflet-control a:focus-visible,
+.nav-item:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .map-button:hover {
+        background: var(--fill);
+    }
 }
 
 /* ============================================================
-   Custom series / wave control icons (keep existing icons)
+   Leaflet controls: one column under the view switch, 40px wide
    ============================================================ */
-/* !important below because Leaflet renders this toggle as an <a> tag, and
-   `.leaflet-control-layers a { background: transparent !important; }`
-   (further down) is a shorthand that otherwise resets background-image to
-   none; same for the generic .leaflet-bar a color rule and this icon's
-   filter needing to survive it. Selectors repeat `.leaflet-control-layers`
-   alongside the ingress-* class (3 classes' worth of specificity) so they
-   reliably outrank the generic .leaflet-control-layers .leaflet-control-layers-toggle
-   fallback below, regardless of source order. */
-.leaflet-control-layers.ingress-series-control .leaflet-control-layers-toggle,
-.leaflet-control-layers.ingress-wave-control .leaflet-control-layers-toggle {
-    width: 44px;
-    height: 44px;
-    background-size: 32px 32px !important;
-    background-position: center !important;
-    background-repeat: no-repeat !important;
-    background-color: transparent !important;
-    position: relative;
+.leaflet-top.leaflet-left {
+    top: calc(var(--gutter) + 52px);
+    left: var(--gutter);
 }
 
-.leaflet-control-layers.ingress-series-control .leaflet-control-layers-toggle::before,
-.leaflet-control-layers.ingress-wave-control .leaflet-control-layers-toggle::before,
-.leaflet-control-layers:not(.ingress-series-control):not(.ingress-wave-control) .leaflet-control-layers-toggle::before {
+.leaflet-left .leaflet-control {
+    margin: 0 0 12px;
+}
+
+.leaflet-touch .leaflet-bar,
+.leaflet-bar,
+.leaflet-control-layers {
+    border: 0 !important;
+    border-radius: 20px !important;
+    background: var(--ground) !important;
+    box-shadow: var(--shadow) !important;
+    color: var(--ink);
+}
+
+.leaflet-touch .leaflet-bar a,
+.leaflet-bar a {
+    width: 40px;
+    height: 40px;
+    border: 0 !important;
+    background: none !important;
+    color: var(--ink) !important;
+    font: 400 20px/40px inherit;
+    text-decoration: none;
+    text-indent: 0;
+}
+
+.leaflet-bar a.leaflet-disabled {
+    opacity: 0.35;
+}
+
+/* The toggles are <a> tags with a masked icon, so the icon can follow the text color */
+.leaflet-control-layers .leaflet-control-layers-toggle,
+.leaflet-touch .leaflet-control-layers .leaflet-control-layers-toggle {
+    --control-icon: url('../images/layers-icon.svg');
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border: 0 !important;
+    background: none !important;
+}
+
+.leaflet-control-layers .leaflet-control-layers-toggle::before {
     content: '';
     position: absolute;
-    inset: 7px;
-    background-color: var(--text-primary);
+    inset: 9px;
+    background-color: var(--ink);
     -webkit-mask: var(--control-icon) center / contain no-repeat;
     mask: var(--control-icon) center / contain no-repeat;
 }
@@ -158,124 +191,57 @@ a:hover {
     --control-icon: url('../images/shard.svg');
 }
 
-/* ============================================================
-   Leaflet controls override: dark glass
-   (zoom bar, layers panel, attribution)
-   ============================================================ */
-.leaflet-bar,
-.leaflet-control-layers,
-.leaflet-control-zoom,
+/* Open, the panel lists its choices as rows */
 .leaflet-control-layers-expanded {
-    background: var(--glass-bg) !important;
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border) !important;
-    border-radius: var(--radius-md) !important;
-    box-shadow: var(--shadow-glass) !important;
-    color: var(--text-primary);
-}
-
-.leaflet-bar a,
-.leaflet-control-zoom a,
-.leaflet-control-layers a {
-    color: var(--text-primary) !important;
-    background: transparent !important;
-    border-bottom: 1px solid var(--divider) !important;
-    text-decoration: none !important;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.leaflet-bar a:hover,
-.leaflet-control-zoom a:hover,
-.leaflet-control-layers a:hover {
-    background: var(--surface-hover) !important;
-    color: var(--color-accent) !important;
-}
-
-.leaflet-bar a:first-child,
-.leaflet-control-zoom-in {
-    border-top-left-radius: var(--radius-md) !important;
-    border-top-right-radius: var(--radius-md) !important;
-}
-
-.leaflet-bar a:last-child,
-.leaflet-control-zoom-out {
-    border-bottom-left-radius: var(--radius-md) !important;
-    border-bottom-right-radius: var(--radius-md) !important;
-    border-bottom: none !important;
-}
-
-/* Layers panel label rows */
-.leaflet-control-layers-expanded {
-    padding: 12px 14px !important;
-    min-width: 160px;
+    min-width: 180px;
+    padding: 8px !important;
 }
 
 .leaflet-control-layers-expanded label {
-    color: var(--text-primary);
-    font-size: 13px;
-    margin: 4px 0;
+    display: block;
+    padding: 7px 10px;
+    border-radius: 10px;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+}
+
+.leaflet-control-layers-expanded label > span {
     display: flex;
     align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    transition: color 0.15s ease;
+    gap: 8px;
 }
 
-.leaflet-control-layers-expanded label:hover {
-    color: var(--color-accent);
+.leaflet-control-layers-expanded label:has(input:checked) {
+    background: var(--fill);
 }
 
-.leaflet-control-layers-expanded input[type="checkbox"],
-.leaflet-control-layers-expanded input[type="radio"] {
-    accent-color: var(--color-accent);
-}
-
-/* Base map/overlay switcher (OSM/CartoDB/ESRI/Elevation): the ingress-series-
-   control and ingress-wave-control rules above override this with their own
-   icons via higher selector specificity. Selector here is deliberately
-   `.leaflet-control-layers .leaflet-control-layers-toggle` (not just the
-   single class) so it outweighs the `.leaflet-control-layers a { background:
-   transparent !important }` shorthand reset above, which otherwise wins on
-   specificity since this element is itself an <a>. */
-.leaflet-control-layers .leaflet-control-layers-toggle {
-    --control-icon: url('../images/layers-icon.svg');
-    position: relative;
-    background-color: var(--glass-bg-solid) !important;
-    border-radius: var(--radius-sm) !important;
-    background-image: none !important;
-    background-size: 26px 26px !important;
-    background-position: center !important;
-    background-repeat: no-repeat !important;
+.leaflet-control-layers-expanded input {
+    margin: 0;
+    accent-color: var(--ink);
 }
 
 .leaflet-control-layers-separator {
-    border-top: 1px solid var(--divider) !important;
-    margin: 6px 0 !important;
+    margin: 6px 10px !important;
+    border-top: 1px solid var(--line) !important;
 }
 
-/* Attribution: dim it */
 .leaflet-control-attribution {
-    background: var(--glass-bg) !important;
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border) !important;
-    border-radius: var(--radius-sm) !important;
-    color: var(--text-muted) !important;
-    opacity: 0.7;
-    font-size: 11px !important;
     padding: 2px 8px !important;
+    border-radius: 0 8px 0 0;
+    background: color-mix(in srgb, var(--ground) 80%, transparent) !important;
+    color: var(--ink-dim) !important;
+    font-size: 11px !important;
 }
 
 .leaflet-control-attribution a {
-    color: var(--text-secondary) !important;
+    color: inherit !important;
     text-decoration: none !important;
 }
 
 .leaflet-control-attribution a:hover {
-    color: var(--color-accent) !important;
-    text-decoration: underline !important;
-    opacity: 1;
+    color: var(--ink) !important;
 }
 
 .leaflet-control-attribution .project-credits {
@@ -283,264 +249,145 @@ a:hover {
 }
 
 /* ============================================================
-   Details Panel (bottom-right): dark glass card
+   Details panel (bottom right)
    ============================================================ */
 .leaflet-details-panel {
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: var(--shadow-glass);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-md);
-    padding: 12px 14px;
-    margin: 10px;
-    width: fit-content;
-    max-width: 90vw;
-    max-height: 80vh;
-    overflow-y: auto;
-    font-size: 14px;
-    color: var(--text-primary);
-    scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-thumb) transparent;
     box-sizing: border-box;
-}
-
-/* A percentage-width table has a very large intrinsic width inside a
-   fit-content parent. Give score views a deliberate desktop card width so the
-   table stays aligned without stretching the details panel across the map. */
-.leaflet-details-panel.score-details {
-    width: min(360px, calc(100vw - 32px));
-}
-
-.leaflet-details-panel::-webkit-scrollbar {
-    width: 8px;
-}
-
-.leaflet-details-panel::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.leaflet-details-panel::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
-    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    width: min(340px, calc(100vw - 2 * var(--gutter)));
+    max-height: min(560px, 64vh);
+    padding: 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    line-height: 1.45;
 }
 
 .details-panel-header {
     display: flex;
-    justify-content: space-between;
-    align-items: stretch;
-    border-bottom: 1px solid var(--divider);
-    padding-bottom: 8px;
-    margin-bottom: 10px;
-    transition: border-bottom 0.3s ease-in-out, padding-bottom 0.3s ease-in-out, margin-bottom 0.3s ease-in-out;
+    flex: none;
+    align-items: flex-start;
+    gap: 12px;
 }
 
-.details-panel-header .details-panel-title {
-    flex-grow: 1;
-    white-space: normal;
-    padding: 0 10px;
-    display: flex;
-    align-items: center;
+.details-panel-title {
+    flex: 1;
+    min-width: 0;
 }
 
-.details-panel-header .details-panel-title h4 {
+.details-panel-title h4 {
     margin: 0;
-    text-align: center;
-    width: 100%;
-    color: var(--text-primary);
-    font-weight: 600;
-    line-height: 1.25;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+}
+
+.details-panel-header .map-button {
+    margin: -8px -8px 0 0;
 }
 
 .details-panel-flag {
-    flex-shrink: 0;
-    width: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    flex: none;
+    margin-top: 3px;
 }
 
 .details-panel-flag .fi {
-    height: 1.6em;
-    width: auto;
-    aspect-ratio: 4/3;
+    display: block;
+    width: 28px;
+    height: 21px;
+    border-radius: 4px;
     background-size: cover;
-    box-shadow: 0 0 2px rgba(0, 0, 0, 0.4);
-    border-radius: 2px;
-}
-
-.details-panel-toggle {
-    background: none;
-    border: none;
-    font-size: 1.2em;
-    cursor: pointer;
-    padding: 0 0 0 5px;
-    line-height: 1;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    color: var(--text-secondary);
-    transition: color 0.15s ease;
-}
-
-.details-panel-toggle:hover {
-    color: var(--color-accent);
+    box-shadow: 0 0 0 0.5px var(--line);
 }
 
 .details-panel-content {
-    max-height: 40vh;
-    height: auto;
-    overflow-y: scroll;
+    flex: 1;
+    min-height: 0;
+    margin: 14px -18px 0;
+    padding: 0 18px;
+    overflow: hidden auto;
     scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-thumb) transparent;
-    padding-right: 10px;
-    transition: max-height 0.3s ease-in-out;
-    color: var(--text-primary);
-}
-
-.details-panel-content::-webkit-scrollbar {
-    width: 8px;
-}
-
-.details-panel-content::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.details-panel-content::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
-    border-radius: 4px;
+    scrollbar-color: var(--raise) transparent;
 }
 
 .details-panel-content h4 {
     margin: 0;
-    color: var(--text-primary);
-}
-
-.details-panel-content span {
-    font-weight: bold;
 }
 
 .details-panel-content em {
-    color: var(--text-secondary);
-}
-
-.details-panel-content strong {
-    color: var(--text-primary);
+    color: var(--ink-dim);
+    font-style: normal;
 }
 
 .details-panel-footer {
     display: flex;
-    flex-direction: column;
+    flex: none;
+    flex-wrap: wrap;
     justify-content: space-between;
-    font-style: italic;
-    border-top: 1px solid var(--divider);
-    padding-top: 8px;
-    margin-top: 10px;
-    overflow: hidden;
-    color: var(--text-muted);
-    transition: max-height 0.3s ease-in-out, margin 0.3s ease-in-out, padding 0.3s ease-in-out, border 0.3s ease-in-out;
+    gap: 2px 12px;
+    padding-top: 12px;
+    color: var(--ink-dim);
+    font-size: 12px;
 }
 
 .app-version {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    align-self: flex-end;
-    margin-top: 4px;
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
 }
 
 .app-version a {
-    color: inherit;
     text-decoration: none;
 }
 
 .app-version a:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
+    color: var(--ink);
 }
 
-/* Collapsed state */
-.leaflet-details-panel.collapsed .details-panel-header {
-    border: 0;
-    padding: 0;
-    margin: 0;
-    transition: border 0.3s ease-in-out, padding 0.3s ease-in-out, margin 0.3s ease-in-out;
-}
-
-.leaflet-details-panel.collapsed .details-panel-content {
-    max-height: 0px;
-    transition: max-height 0.3s ease-in-out;
-}
-
-.leaflet-details-panel.collapsed .details-panel-footer {
-    border: 0;
-    padding: 0;
-    margin: 0;
-    max-height: 0px;
-    transition: max-height 0.3s ease-in-out, margin 0.3s ease-in-out, padding 0.3s ease-in-out, border 0.3s ease-in-out;
+.leaflet-details-panel.collapsed :is(.details-panel-content, .details-panel-footer) {
+    display: none;
 }
 
 /* ============================================================
-   Group headers + nav buttons (series site list)
+   Site list of a season
    ============================================================ */
 .group-header {
     display: flex;
     align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
     user-select: none;
-    color: var(--text-secondary);
-    font-size: 0.95em;
-    padding: 4px 2px;
-    border-radius: var(--radius-sm);
-    transition: color 0.15s ease, background-color 0.15s ease;
-}
-
-.group-header:hover {
-    color: var(--color-accent);
 }
 
 .group-header .toggle-icon {
-    margin-right: 6px;
-    line-height: 1;
-    color: var(--color-accent);
-    transition: transform 0.3s ease-in-out;
+    color: var(--ink-dim);
+    font-size: 9px;
+    transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .group-header.open .toggle-icon {
     transform: rotate(90deg);
 }
 
-.group-list {
-    max-height: 2000px;
-    overflow: hidden;
-    transition: max-height 0.3s ease-in-out, margin 0.3s ease-in-out;
-}
-
 .group-list.collapsed-group {
-    max-height: 0;
-    margin-top: 0;
+    display: none;
 }
 
 .nav-item {
-    display: block;
-    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    letter-spacing: inherit;
     text-align: left;
-    background: transparent;
-    border: none;
-    border-left: 2px solid transparent;
-    color: var(--text-primary);
-    padding: 5px 8px;
-    margin: 2px 0;
-    font-size: 13px;
     cursor: pointer;
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.nav-item:hover:not(:disabled) {
-    background: var(--surface-hover);
-    border-left: 2px solid var(--color-accent);
-    color: var(--text-primary);
 }
 
 /* One row per event site: flag + name on the left, score/status right-aligned. */
@@ -548,21 +395,27 @@ a:hover {
     display: flex;
     align-items: center;
     gap: 8px;
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin-inline: -10px;
+    border-radius: 10px;
+}
+
+@media (hover: hover) {
+    .site-row:has([data-route]):hover {
+        background: var(--fill);
+    }
 }
 
 .site-row .nav-item {
-    flex: 1 1 auto;
-    min-width: 0;
-    width: auto;
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
-    gap: 6px;
-    margin: 1px 0;
+    gap: 8px;
+    min-width: 0;
 }
 
 .site-row .nav-item .fi {
     flex: none;
+    border-radius: 2px;
 }
 
 .site-row-name {
@@ -573,68 +426,44 @@ a:hover {
 
 .site-row-score {
     flex: none;
-    font-size: 12px;
+    padding-right: 10px;
+    font-size: 13px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    padding-right: 4px;
 }
 
 .site-row-score.nav-item-status {
+    color: var(--ink-dim);
+    font-size: 12px;
     font-weight: 400;
-    font-size: 11px;
 }
 
 .nav-item-informational {
-    color: var(--text-secondary);
+    color: var(--ink-dim);
 }
 
-.nav-item-status {
-    color: var(--text-muted);
-    font-size: 11px;
-    white-space: nowrap;
-}
-
-.nav-item:disabled {
-    color: var(--text-muted);
-    cursor: default;
-    opacity: 0.6;
-}
-
-.nav-item:disabled:hover {
-    background: transparent;
-    border-left-color: transparent;
-}
-
-:root[data-theme="light"] .nav-item:disabled {
-    color: #64748b;
-    opacity: 0.82;
-}
-
-/* ============================================================
-   Search input: dark themed
-   ============================================================ */
 .site-search-input {
-    width: 100%;
     box-sizing: border-box;
-    padding: 6px 10px;
-    margin-bottom: 10px;
-    background: var(--surface-input);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    color: var(--text-primary);
+    width: 100%;
+    height: 40px;
+    margin: 4px 0 6px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--fill);
+    color: var(--ink);
+    font: inherit;
+    letter-spacing: inherit;
     outline: none;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .site-search-input::placeholder {
-    color: var(--text-muted);
+    color: var(--ink-dim);
 }
 
 .site-search-input:focus {
-    border-color: var(--glass-border-strong);
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 
 /* ============================================================
@@ -653,241 +482,118 @@ a:hover {
 }
 
 /* ============================================================
-   Score table: faction colors, mono numbers, hover
+   Score table: a row per wave, parted by hairlines
    ============================================================ */
 table.ingress-event-scores {
-    border-collapse: collapse;
+    width: calc(100% + 20px);
+    margin: 4px -10px 0;
+    border-collapse: separate;
+    border-spacing: 0;
     table-layout: fixed;
-    width: 100%;
-    margin: 10px 0;
-    font-size: 13px;
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
 }
 
-table.ingress-event-scores td,
-table.ingress-event-scores th {
-    width: 33.333%;
-    min-width: 0;
-    text-align: center;
-    padding: 6px 5px;
+table.ingress-event-scores :is(td, th) {
+    padding: 8px 10px;
+    border-top: 1px solid var(--line);
+    text-align: right !important;
+    font-weight: 400;
+}
+
+table.ingress-event-scores :is(td, th):first-child {
+    text-align: left !important;
 }
 
 table.ingress-event-scores thead th {
-    text-align: center;
-    color: var(--text-secondary);
+    border-top: 0;
+    color: var(--ink-dim);
+    font-size: 13px;
+}
+
+table.ingress-event-scores thead th[class] {
     font-weight: 600;
-    border-bottom: 1px solid var(--divider);
-    background: var(--surface-hover);
-    padding-top: 7px;
-    padding-bottom: 7px;
 }
 
-table.ingress-event-scores thead th.faction-RES {
-    color: var(--color-res);
-}
+table.ingress-event-scores thead th.faction-RES { color: var(--color-res); }
+table.ingress-event-scores thead th.faction-ENL { color: var(--color-enl); }
+table.ingress-event-scores thead th.faction-MAC { color: var(--color-mac); }
 
-table.ingress-event-scores thead th.faction-ENL {
-    color: var(--color-enl);
-}
-
-table.ingress-event-scores thead th.faction-MAC {
-    color: var(--color-mac);
-}
-
-table.ingress-event-scores tbody td,
-table.ingress-event-scores tbody th {
-    font-family: var(--font-mono);
-    font-weight: 500;
-}
-
-table.ingress-event-scores tbody th {
-    color: var(--text-secondary);
-    text-align: center;
-}
-
-table.ingress-event-scores tbody td {
-    text-align: center;
+table.ingress-event-scores tfoot :is(td, th) {
+    font-weight: 600;
 }
 
 table.ingress-event-scores tr[data-site-id] {
     cursor: pointer;
-    transition: background-color 0.15s ease;
 }
 
-table.ingress-event-scores tr[data-site-id]:hover {
-    background-color: var(--surface-hover);
+table.ingress-event-scores tbody tr.highlight :is(td, th),
+table.ingress-event-scores tbody tr:hover :is(td, th) {
+    background: var(--fill);
 }
 
-table.ingress-event-scores tr.highlight {
-    background-color: var(--surface-active) !important;
-    box-shadow: inset 0 0 0 1px var(--glass-border-strong);
-    transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out;
+table.ingress-event-scores tr.highlight :is(td, th) {
+    font-weight: 600;
 }
 
-table.ingress-event-scores tr.highlight:hover {
-    background-color: var(--surface-active) !important;
-}
-
-table.ingress-event-scores tfoot {
-    font-weight: bold;
-    color: var(--text-primary);
-}
-
-table.ingress-event-scores tfoot th,
-table.ingress-event-scores tfoot td {
-    text-align: center;
-}
-
-table.ingress-event-scores tfoot tr {
-    border-top: 1px solid var(--divider);
-}
-
-table.ingress-event-scores tfoot th,
-table.ingress-event-scores tfoot td {
-    padding-top: 6px;
-    font-family: var(--font-mono);
-}
+table.ingress-event-scores tr :first-child { border-radius: 10px 0 0 10px; }
+table.ingress-event-scores tr :last-child { border-radius: 0 10px 10px 0; }
 
 /* ============================================================
-   Tooltips: dark glass with faction-colored accents
+   Tooltips and popups
    ============================================================ */
-.leaflet-tooltip {
-    background: var(--glass-bg) !important;
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border) !important;
-    border-radius: var(--radius-sm) !important;
-    box-shadow: var(--shadow-glass) !important;
-    color: var(--text-primary) !important;
-    padding: 8px 12px !important;
-    font-size: 12px;
+.leaflet-tooltip,
+.leaflet-popup-content-wrapper {
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: var(--ground) !important;
+    box-shadow: var(--shadow) !important;
+    color: var(--ink) !important;
+    font-size: 13px;
+    letter-spacing: -0.011em;
     line-height: 1.5;
 }
 
-.leaflet-tooltip strong {
-    color: var(--text-primary);
-}
-
-.leaflet-tooltip em {
-    color: var(--text-secondary);
-}
-
-.leaflet-container a.intel-link,
-.leaflet-container a.intel-link:link,
-.leaflet-container a.intel-link:visited,
-.leaflet-container a.intel-link:hover,
-.leaflet-container a.intel-link:focus,
-.leaflet-container a.intel-link:active {
-    color: var(--intel-link) !important;
-}
-
-.leaflet-container a.intel-link:hover,
-.leaflet-container a.intel-link:focus-visible {
-    text-decoration: underline;
-}
-
-.leaflet-tooltip hr {
-    border-color: var(--divider);
-    margin: 6px 0;
-}
-
-hr.tooltip-sub-divider {
-    width: 80%;
-    border-color: var(--divider);
-}
-
-/* Tooltip arrow: match dark bg */
-.leaflet-tooltip-top:before {
-    border-top-color: var(--glass-bg-solid) !important;
-}
-
-.leaflet-tooltip-bottom:before {
-    border-bottom-color: var(--glass-bg-solid) !important;
-}
-
-.leaflet-tooltip-left:before {
-    border-left-color: var(--glass-bg-solid) !important;
-}
-
-.leaflet-tooltip-right:before {
-    border-right-color: var(--glass-bg-solid) !important;
-}
-
-/* Popups (portal click): match dark glass */
-.leaflet-popup-content-wrapper {
-    background: var(--glass-bg) !important;
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border) !important;
-    border-radius: var(--radius-md) !important;
-    box-shadow: var(--shadow-glass) !important;
-    color: var(--text-primary) !important;
+.leaflet-tooltip {
+    padding: 10px 14px !important;
 }
 
 .leaflet-popup-content {
-    color: var(--text-primary);
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.5;
 }
 
-.leaflet-popup-content strong {
-    color: var(--text-primary);
-}
-
-.leaflet-popup-content em {
-    color: var(--text-secondary);
+.leaflet-tooltip::before {
+    display: none;
 }
 
 .leaflet-popup-tip {
-    background: var(--glass-bg-solid) !important;
-    border: 1px solid var(--glass-border) !important;
+    background: var(--ground) !important;
+    box-shadow: none !important;
 }
 
-.leaflet-popup-close-button {
-    color: var(--text-secondary) !important;
+:is(.leaflet-tooltip, .leaflet-popup, .map3d-popup) :is(em, i) {
+    color: var(--ink-dim);
+    font-style: normal;
 }
 
-.leaflet-popup-close-button:hover {
-    color: var(--color-accent) !important;
+:is(.leaflet-tooltip, .leaflet-popup, .map3d-popup) hr {
+    height: 1px;
+    margin: 8px 0;
+    border: 0;
+    background: var(--line);
 }
 
-/* ============================================================
-   Language switcher (top-right): dark glass
-   ============================================================ */
-.leaflet-language-switcher {
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-glass);
-    padding: 0;
+hr.tooltip-sub-divider {
+    margin: 6px 0 !important;
 }
 
-.leaflet-language-switcher .MuiIconButton-root {
-    width: 40px;
-    height: 40px;
-    color: var(--text-primary);
-}
-
-.leaflet-language-switcher .MuiIconButton-root:hover,
-.leaflet-language-switcher .MuiIconButton-root:focus-visible {
-    color: var(--color-accent);
-}
-
-.language-menu-paper {
-    margin-left: -8px;
-    max-width: calc(100vw - 24px);
-    border: 1px solid var(--glass-border);
-    background: var(--glass-bg-solid) !important;
+.leaflet-container a.intel-link {
+    color: inherit;
 }
 
 /* ============================================================
-   React UI chrome mount point: the details panel, language
-   switcher and credits menu are React/MUI components layered on
-   top of the Leaflet map; this replaces Leaflet's own control
-   corner positioning (`.leaflet-top`/`.leaflet-bottom` etc.) for
-   just those three.
+   The React controls, layered on top of the 2D and the 3D map
    ============================================================ */
 #react-ui-root {
     position: fixed;
@@ -896,298 +602,188 @@ hr.tooltip-sub-divider {
     pointer-events: none;
 }
 
-.react-ui-corner {
-    position: absolute;
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 10px;
-}
-
-.react-ui-corner > * {
+#react-ui-root > * {
     pointer-events: auto;
 }
 
-.react-ui-corner.top-right {
-    top: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: flex-end;
-}
-
-.react-ui-corner.top-right > .MuiPaper-root {
-    box-sizing: border-box;
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    min-height: 42px;
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-sm);
-    background: var(--glass-bg);
-    box-shadow: var(--shadow-glass);
-}
-
-.react-ui-corner.top-right > .MuiPaper-root .MuiIconButton-root {
-    width: 40px;
-    height: 40px;
-    padding: 8px;
-    border-radius: calc(var(--radius-sm) - 1px);
-}
-
-.react-ui-corner.top-right > .MuiPaper-root .MuiTouchRipple-root,
-.react-ui-corner.top-right > .MuiPaper-root .MuiTouchRipple-ripple,
-.react-ui-corner.top-right > .MuiPaper-root .MuiTouchRipple-child {
-    border-radius: calc(var(--radius-sm) - 1px);
-}
-
-.react-ui-corner.top-right > .MuiPaper-root.animation-controls {
+.react-ui-corner {
+    position: absolute;
     display: flex;
-    width: 164px;
-    min-width: 164px;
-    grid-template-columns: repeat(4, 40px);
 }
 
-.react-ui-corner.top-right > .MuiPaper-root.animation-controls .MuiIconButton-root {
-    flex: 0 0 40px;
+.react-ui-corner.top-left {
+    top: var(--gutter);
+    left: var(--gutter);
 }
 
-.react-ui-corner.top-right > .MuiPaper-root.animation-controls .MuiIconButton-root + .MuiIconButton-root {
-    border-left: 1px solid var(--divider);
-    border-radius: 0;
-}
-
-.react-ui-corner.top-right > .MuiPaper-root.animation-controls .MuiIconButton-root:first-child {
-    border-radius: calc(var(--radius-sm) - 1px) 0 0 calc(var(--radius-sm) - 1px);
-}
-
-.react-ui-corner.top-right > .MuiPaper-root.animation-controls .MuiIconButton-root:last-child {
-    border-radius: 0 calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px) 0;
-}
-
-.animation-controls .MuiIconButton-root.is-active {
-    color: var(--color-accent);
-    background: var(--surface-active);
-}
-
-.animation-speed-label {
-    font: 700 12px/1 var(--font-mono);
-}
-
-.animation-speed-menu-paper {
-    min-width: 72px;
-    border: 1px solid var(--glass-border);
-    background: var(--glass-bg-solid) !important;
-}
-
-.animation-speed-menu-paper .MuiMenuItem-root {
-    min-height: 36px;
-    justify-content: center;
-    font-family: var(--font-mono);
+.react-ui-corner.top-right {
+    top: var(--gutter);
+    right: var(--gutter);
+    border-radius: 20px;
 }
 
 .react-ui-corner.bottom-right {
-    bottom: 24px;
-    right: 0;
+    right: var(--gutter);
+    bottom: var(--gutter);
+}
+
+.map-view-switch > * {
+    box-shadow: var(--shadow);
+}
+
+/* Like the controls of a video: under the score, or at the foot of a wide window */
+.animation-controls {
+    position: absolute;
+    top: calc(var(--gutter) + 52px);
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: max-content;
+    padding: 6px;
+    border-radius: 26px;
+    transform: translateX(-50%);
+}
+
+.animation-controls .animation-play {
+    width: 40px;
+    height: 40px;
+    margin-right: 4px;
+    padding: 0;
+}
+
+.animation-controls .animation-play .MuiSvgIcon-root {
+    width: 22px;
+    height: 22px;
+}
+
+.animation-speed-label {
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1140px) {
+    .animation-controls {
+        top: auto;
+        bottom: var(--gutter);
+    }
 }
 
 .season-score-banner {
     position: absolute;
-    top: 10px;
+    top: var(--gutter);
     left: 50%;
-    z-index: 1001;
-    pointer-events: auto;
-    transform: translateX(-50%);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
     width: max-content;
-    max-width: calc(100vw - 180px);
-    padding: 7px 16px;
-    border: 1.5px solid var(--glass-border-strong) !important;
-    border-radius: 999px !important;
-    background: var(--glass-bg) !important;
-    box-shadow: var(--shadow-pill) !important;
-    color: var(--text-primary) !important;
-    text-align: center;
-    text-decoration: none !important;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 20px;
+    text-decoration: none;
+    white-space: nowrap;
+    transform: translateX(-50%);
 }
 
 .season-score-heading {
-    color: var(--text-secondary);
-    font-size: 10px;
-    line-height: 1.25;
-    white-space: nowrap;
+    display: flex;
+    gap: 6px;
+    color: var(--ink-dim);
+    font-size: 14px;
 }
 
 .season-score-heading strong {
-    color: var(--text-primary);
+    color: var(--ink);
+    font-weight: 400;
 }
 
 .season-score-values {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 10px;
-    margin-top: 0;
-    font-size: 13px;
-    line-height: 1.2;
+    display: flex;
+    gap: 14px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
 }
 
 .season-score-faction {
     display: flex;
     align-items: center;
     gap: 5px;
-    min-width: 0;
-}
-
-.season-score-faction:first-child {
-    justify-content: flex-end;
-}
-
-.season-score-faction:last-child {
-    justify-content: flex-start;
-}
-
-.season-score-faction img {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
 }
 
 .season-score-faction strong {
-    font-family: var(--font-mono);
-    font-size: 15px;
+    font-weight: 600;
 }
 
-.season-score-separator {
-    color: var(--text-muted);
+.season-score-faction img {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
 }
 
-.season-score-source {
-    color: var(--text-muted);
-    font-size: 10px;
+@media (max-width: 820px) {
+    .season-score-heading span {
+        display: none;
+    }
 }
 
-/* MUI renders this menu in a portal, outside #react-ui-root. Keep it visually
-   separate from the top toolbar and prevent translated labels from turning it
-   into a near-full-width overlay on narrow screens. */
-.credits-menu-paper {
-    margin-top: 8px;
-    max-width: min(360px, calc(100vw - 32px));
-}
-
-.credits-menu-paper .MuiMenuItem-root {
-    min-height: 44px;
-    white-space: normal;
-}
-
-.credits-menu-paper .MuiListItemText-primary {
-    line-height: 1.35;
-}
-
-/* ============================================================
-   Responsive: mobile
-   ============================================================ */
 @media (max-width: 600px) {
-    .react-ui-corner.top-right > .MuiPaper-root.animation-controls {
-        display: grid;
-        width: 84px;
-        min-width: 84px;
-        height: 84px;
-        min-height: 84px;
-        grid-template-columns: repeat(2, 40px);
-        grid-template-rows: repeat(2, 40px);
+    :root {
+        --gutter: 12px;
     }
 
-    .react-ui-corner.top-right > .MuiPaper-root.animation-controls .MuiIconButton-root {
-        border-radius: 0;
-    }
-
-    .react-ui-corner.top-right > .MuiPaper-root.animation-controls .MuiIconButton-root:nth-child(2) {
-        border-radius: 0 calc(var(--radius-sm) - 1px) 0 0;
-    }
-
-    .react-ui-corner.top-right > .MuiPaper-root.animation-controls .MuiIconButton-root:nth-child(3) {
-        border-top: 1px solid var(--divider);
-        border-left: none;
-        border-radius: 0 0 0 calc(var(--radius-sm) - 1px);
-    }
-
-    .react-ui-corner.top-right > .MuiPaper-root.animation-controls .MuiIconButton-root:nth-child(4) {
-        border-top: 1px solid var(--divider);
-        border-radius: 0 0 calc(var(--radius-sm) - 1px) 0;
-    }
-
-    .credits-menu-paper {
-        max-width: calc(100vw - 32px);
+    /* The source link is in the attribution as well; without it the score
+       fits between the view switch and the two buttons. */
+    .react-ui-corner.top-right > a {
+        display: none;
     }
 
     .season-score-banner {
-        top: 10px;
-        min-width: 0;
-        width: auto;
-        max-width: calc(100vw - 200px);
-        padding: 6px 9px;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 3px 8px;
+        left: calc(50% + 6px);
+        padding: 0 11px;
+    }
+
+    /* An open list ends above the details card */
+    .leaflet-control-layers-expanded .leaflet-control-layers-list {
+        max-height: max(180px, calc(58vh - 290px));
+        overflow: hidden auto;
+        scrollbar-width: thin;
     }
 
     .season-score-heading {
-        font-size: 9px;
+        display: none;
     }
 
     .season-score-values {
         gap: 8px;
-    }
-
-    .season-score-source {
-        display: none;
-    }
-
-    .credits-menu-paper .MuiMenuItem-root {
-        padding: 8px 12px;
-    }
-
-    .credits-menu-paper .MuiListItemIcon-root {
-        min-width: 36px;
-    }
-
-    .leaflet-details-panel {
-        max-width: 85vw;
-        max-height: 60vh;
-        padding: 10px;
         font-size: 13px;
     }
 
-    /* The attribution can wrap to two lines on phones. Reserve its bottom row
-       instead of letting the collapsed/expanded details card cover it. */
+    .season-score-faction {
+        gap: 3px;
+    }
+
+    .season-score-faction img {
+        width: 14px;
+        height: 14px;
+    }
+
+    /* The attribution can wrap to two lines on phones. Reserve its rows
+       instead of letting the details card cover them. */
     .react-ui-corner.bottom-right {
-        bottom: max(42px, env(safe-area-inset-bottom));
+        right: var(--gutter);
+        bottom: max(46px, calc(env(safe-area-inset-bottom) + 34px));
+    }
+
+    .leaflet-details-panel {
+        max-height: 42vh;
+        padding: 16px;
     }
 
     .details-panel-content {
-        max-height: 30vh;
+        margin-inline: -16px;
+        padding-inline: 16px;
     }
-
-    .leaflet-control-layers-expanded {
-        min-width: 140px;
-        padding: 10px !important;
-    }
-
-    .leaflet-bar a,
-    .leaflet-control-zoom a {
-        min-width: 36px;
-        min-height: 36px;
-        line-height: 36px;
-        font-size: 16px;
-    }
-
 }
 
 /* ============================================================
@@ -1201,6 +797,22 @@ hr.tooltip-sub-divider {
     to {
         transform: translate(-50%, -50%) rotate(360deg);
     }
+}
+
+/* A moving shard changes its transform alone (ShardMotionLayer) */
+.shard-motion-icon {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    will-change: transform;
+    pointer-events: none;
+}
+
+.shard-motion-icon.is-hidden {
+    display: none;
 }
 
 .ornament-hexagon-marker {
@@ -1262,11 +874,11 @@ hr.tooltip-sub-divider {
     max-width: 120px;
     overflow: hidden;
     padding: 2px 5px;
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--line);
     border-radius: 4px;
-    background: var(--glass-bg-solid);
+    background: var(--ground);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
-    color: var(--text-primary);
+    color: var(--ink);
     font-size: 9px;
     font-weight: 600;
     line-height: 1.2;
@@ -1282,9 +894,9 @@ hr.tooltip-sub-divider {
     place-items: center;
     width: 19px;
     height: 19px;
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--line);
     border-radius: 5px;
-    background: var(--glass-bg-solid);
+    background: var(--ground);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
 }
 
@@ -1419,144 +1031,70 @@ hr.tooltip-sub-divider {
     display: block;
 }
 
-/* The 2D↔3D toggle buttons match the surrounding 44px glass controls. */
-.leaflet-bar a.map-view-toggle-button {
-    width: 44px;
-    height: 44px;
-    line-height: 44px;
-    display: block;
-    text-align: center;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-}
-
-.map-view-exit-ctrl {
-    position: absolute;
-    top: max(10px, env(safe-area-inset-top));
-    left: max(10px, env(safe-area-inset-left));
-    z-index: 5;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-glass);
-}
-
+/* The 3D map has the season and wave pickers of the 2D one, in the same place */
 .map3d-leaflet-controls {
     position: absolute;
-    top: max(66px, calc(env(safe-area-inset-top) + 66px));
-    left: max(10px, env(safe-area-inset-left));
+    top: calc(var(--gutter) + 52px);
+    left: var(--gutter);
     z-index: 6;
-    width: 44px;
-    height: 44px;
+    display: grid;
+    gap: 12px;
 }
 
-.map3d-season-toggle {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-md);
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: var(--shadow-glass);
-    cursor: pointer;
+.map3d-season-toggle,
+.map3d-wave-toggle {
     position: relative;
+    display: block;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ground);
+    box-shadow: var(--shadow);
+    cursor: pointer;
 }
 
-.map3d-season-toggle::before {
+.map3d-season-toggle::before,
+.map3d-wave-toggle::before {
+    --control-icon: url('../images/ingress-icon.svg');
     content: '';
     position: absolute;
-    inset: 7px;
-    background: var(--text-primary);
-    -webkit-mask: url('../images/ingress-icon.svg') center / contain no-repeat;
-    mask: url('../images/ingress-icon.svg') center / contain no-repeat;
+    inset: 9px;
+    background: var(--ink);
+    -webkit-mask: var(--control-icon) center / contain no-repeat;
+    mask: var(--control-icon) center / contain no-repeat;
 }
 
-.map3d-season-toggle:hover::before,
-.map3d-leaflet-controls.is-season-open .map3d-season-toggle::before {
-    background: var(--color-accent);
+.map3d-wave-toggle::before {
+    --control-icon: url('../images/shard.svg');
 }
 
-.map3d-season-menu {
+.map3d-season-menu,
+.map3d-wave-menu {
     position: absolute;
     top: 0;
     left: 52px;
     display: none;
-    width: min(245px, calc(100vw - 76px));
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 180px;
+    max-width: calc(100vw - 80px);
     max-height: min(420px, calc(100vh - 90px));
+    padding: 8px;
     overflow: auto;
-    padding: 12px 14px;
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-md);
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: var(--shadow-glass);
+    border-radius: 20px;
+    background: var(--ground);
+    box-shadow: var(--shadow);
 }
 
-.map3d-leaflet-controls.is-season-open .map3d-season-menu {
+.map3d-leaflet-controls.is-season-open .map3d-season-menu,
+.map3d-wave-control.is-open .map3d-wave-menu {
     display: block;
-}
-
-.map3d-season-option {
-    display: block;
-    width: 100%;
-    padding: 4px 4px 4px 20px;
-    border: 0;
-    background: transparent;
-    color: var(--text-primary);
-    font: 600 12px/1.2 sans-serif;
-    text-align: left;
-    cursor: pointer;
-    position: relative;
-}
-
-.map3d-season-option::before {
-    content: '';
-    position: absolute;
-    left: 3px;
-    top: 50%;
-    width: 9px;
-    height: 9px;
-    transform: translateY(-50%);
-    border: 1px solid var(--text-muted);
-    border-radius: 50%;
-}
-
-.map3d-season-option:hover,
-.map3d-season-option.is-active {
-    color: var(--color-accent);
-    background: transparent;
-}
-
-.map3d-season-option.is-active::before {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    box-shadow: inset 0 0 0 2px var(--glass-bg-solid);
-}
-
-.map3d-season-toggle:focus,
-.map3d-season-option:focus,
-.map3d-wave-toggle:focus,
-.map3d-wave-option:focus {
-    outline: none;
-}
-
-.map3d-season-toggle:focus-visible,
-.map3d-wave-toggle:focus-visible,
-.map3d-season-option:focus-visible,
-.map3d-wave-option:focus-visible {
-    box-shadow: 0 0 0 2px var(--color-accent), var(--shadow-glass);
 }
 
 .map3d-wave-control {
-    position: absolute;
-    top: 52px;
-    left: 0;
+    position: relative;
     display: none;
 }
 
@@ -1564,109 +1102,29 @@ hr.tooltip-sub-divider {
     display: block;
 }
 
-.map3d-wave-toggle {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-md);
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: var(--shadow-glass);
-    cursor: pointer;
-    position: relative;
-}
-
-.map3d-wave-toggle::before {
-    content: '';
-    position: absolute;
-    inset: 7px;
-    background: var(--text-primary);
-    -webkit-mask: url('../images/shard.svg') center / contain no-repeat;
-    mask: url('../images/shard.svg') center / contain no-repeat;
-}
-
-.map3d-wave-toggle:hover::before,
-.map3d-wave-control.is-open .map3d-wave-toggle::before {
-    background: var(--color-accent);
-}
-
-.map3d-wave-menu {
-    position: absolute;
-    top: 0;
-    left: 52px;
-    display: none;
-    width: 180px;
-    max-height: min(420px, calc(100vh - 142px));
-    overflow: auto;
-    padding: 12px 14px;
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-md);
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: var(--shadow-glass);
-}
-
-.map3d-wave-control.is-open .map3d-wave-menu {
-    display: block;
-}
-
+.map3d-season-option,
 .map3d-wave-option {
     display: block;
     width: 100%;
-    padding: 4px 4px 4px 20px;
+    padding: 8px 12px;
     border: 0;
-    background: transparent;
-    color: var(--text-primary);
-    font: 600 12px/1.2 sans-serif;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink);
+    font: 400 14px/20px inherit;
+    font-family: inherit;
+    letter-spacing: inherit;
     text-align: left;
     cursor: pointer;
-    position: relative;
 }
 
-.map3d-wave-option::before {
-    content: '';
-    position: absolute;
-    left: 3px;
-    top: 50%;
-    width: 9px;
-    height: 9px;
-    transform: translateY(-50%);
-    border: 1px solid var(--text-muted);
-    border-radius: 50%;
+:is(.map3d-season-option, .map3d-wave-option):is(:hover, .is-active) {
+    background: var(--fill);
 }
 
-.map3d-wave-option:hover,
-.map3d-wave-option.is-active {
-    color: var(--color-accent);
-    background: transparent;
-}
-
-.map3d-wave-option.is-active::before {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    box-shadow: inset 0 0 0 2px var(--glass-bg-solid);
-}
-
-#map3d .map-view-exit-ctrl button.map-view-toggle-button {
-    width: 44px;
-    height: 44px;
-    border: none;
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--text-primary);
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-#map3d .map-view-exit-ctrl button.map-view-toggle-button:hover {
-    background: var(--surface-hover);
-    color: var(--color-accent);
+:is(.map3d-season-toggle, .map3d-wave-toggle, .map3d-season-option, .map3d-wave-option):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
 }
 
 .map3d-popup {
@@ -1675,36 +1133,35 @@ hr.tooltip-sub-divider {
     width: max-content;
     max-width: min(320px, calc(100vw - 32px));
     max-height: min(360px, calc(100vh - 32px));
+    padding: 14px 40px 14px 16px;
     overflow: auto;
-    transform: translate(-50%, calc(-100% - 12px));
-    padding: 12px 30px 12px 12px;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-glass);
-    color: var(--text-primary);
-    font-size: 12px;
+    border-radius: 14px;
+    background: var(--ground);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    font-size: 13px;
     line-height: 1.5;
+    transform: translate(-50%, calc(-100% - 12px));
 }
 
 .map3d-popup-close {
     position: absolute;
-    top: 4px;
-    right: 5px;
-    width: 24px;
-    height: 24px;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
     padding: 0;
     border: 0;
-    background: transparent;
-    color: var(--text-secondary);
-    font: 20px/24px sans-serif;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-dim);
+    font: 20px/28px sans-serif;
     cursor: pointer;
 }
 
 .map3d-popup-close:hover {
-    color: var(--text-primary);
+    background: var(--fill);
+    color: var(--ink);
 }
 
 #map3d .cesium-widget-credits {
@@ -1714,22 +1171,18 @@ hr.tooltip-sub-divider {
 
 /* Elevation Legend */
 .elevation-legend {
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid #ccc;
-    border-radius: 2px;
-    font-size: 12px;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-variant-numeric: tabular-nums;
-    font-weight: bold;
-    margin-top: 10px;
-    width: 75px;
     display: none;
+    width: 64px;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
 }
 
 .elevation-legend-item {
+    padding: 1px 0;
     color: #000;
     text-align: center;
     white-space: nowrap;
-    overflow: hidden;
-    padding: 1px 0;
 }

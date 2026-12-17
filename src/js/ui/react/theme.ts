@@ -1,42 +1,27 @@
 import { createTheme, type Theme } from "@mui/material/styles";
 import type { ColorMode } from "./colorModeStore.js";
 
-// Palette values mirror the CSS custom properties in src/assets/main.css
-// (Photon-inspired OLED dark surfaces + crisp light counterpart) so the React
-// chrome and the map chrome read as one system in either color mode.
-const PHOTON_CHROME = {
-    dark: {
-        bg: "rgba(16, 16, 16, 0.90)",
-        border: "#262626",
-        shadow: "0 12px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
-        default: "#000000",
-        textPrimary: "#ffffff",
-        textSecondary: "rgba(255, 255, 255, 0.72)",
-    },
-    light: {
-        bg: "rgba(255, 255, 255, 0.92)",
-        border: "#e5e5e5",
-        shadow: "0 10px 28px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06)",
-        default: "#f5f5f7",
-        textPrimary: "#000000",
-        textSecondary: "rgba(0, 0, 0, 0.70)",
-    },
+// The same plain surfaces as the CSS custom properties in src/assets/main.css.
+// Panels are solid: a blur over a moving map is drawn again for every frame.
+const CHROME = {
+    dark: { paper: "#161617", border: "rgba(255, 255, 255, 0.1)", textPrimary: "#f5f5f7", textSecondary: "#a1a1a8" },
+    light: { paper: "#ffffff", border: "rgba(0, 0, 0, 0.08)", textPrimary: "#111112", textSecondary: "#6a6a70" },
 } as const;
 
 export function createAppTheme(mode: ColorMode): Theme {
-    const tokens = PHOTON_CHROME[mode];
+    const tokens = CHROME[mode];
 
     return createTheme({
         palette: {
             mode,
             primary: { main: "#0088FF" }, // RES blue
-            secondary: { main: mode === "dark" ? "#ffffff" : "#000000" },
+            secondary: { main: tokens.textPrimary },
             success: { main: "#03DC03" }, // ENL green
             error: { main: "#FF0028" }, // MAC red
             warning: { main: "#FF6600" }, // NEU orange
             background: {
-                default: tokens.default,
-                paper: tokens.bg,
+                default: tokens.paper,
+                paper: tokens.paper,
             },
             text: {
                 primary: tokens.textPrimary,
@@ -57,11 +42,15 @@ export function createAppTheme(mode: ColorMode): Theme {
                 styleOverrides: {
                     root: {
                         backgroundImage: "none",
-                        backdropFilter: "blur(16px) saturate(1.15)",
-                        WebkitBackdropFilter: "blur(16px) saturate(1.15)",
-                        border: `1px solid ${tokens.border}`,
-                        boxShadow: tokens.shadow,
+                        borderRadius: 16,
+                        border: `0.5px solid ${tokens.border}`,
+                        boxShadow: "0 12px 32px -8px rgba(0, 0, 0, 0.35)",
                     },
+                },
+            },
+            MuiMenuItem: {
+                styleOverrides: {
+                    root: { margin: "0 6px", borderRadius: 10, fontSize: 14, minHeight: 40 },
                 },
             },
             MuiMenu: {
